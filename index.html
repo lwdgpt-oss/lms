@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Настройки доступности курса</title>
+  <style>
+    :root{color-scheme:light;--text:#171717;--link:#244684;--accent:#df8124;--line:#e7e7e7;--muted:#757575;--hover:#f1f3f5}
+    *{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:var(--text);font:14px Arial,sans-serif}main{max-width:1010px;margin:0 auto;padding:14px}section{background:#fff;border-radius:10px;padding:14px 13px 16px;margin-bottom:12px}
+    h2,h3{font-size:15px;margin:0 0 14px}h3{font-size:14px}.row{display:grid;grid-template-columns:216px minmax(0,1fr);align-items:center;min-height:32px}.control{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}.separator{color:var(--text)}
+    button,input,select,option{color-scheme:light;color:var(--text);font:inherit}button{cursor:pointer}.link{color:var(--link);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:3px 0;text-align:left;line-height:1.4}.link:hover{color:#163b73}.link:focus-visible,.option:focus-visible,.done:focus-visible{outline:2px solid #9cb8dc;outline-offset:2px}
+    .days{appearance:textfield;-moz-appearance:textfield;width:47px;min-width:0;color:var(--link);background:white;border:0;border-bottom:1px solid #b4bcc8;border-radius:0;outline:0;font-variant-numeric:tabular-nums;padding:2px 1px;text-align:center}.days::-webkit-inner-spin-button,.days::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.days:focus{border-bottom-color:var(--link)}
+    .info{color:#879db6;border:1px solid #879db6;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;font:12px Arial;margin-left:7px;cursor:help;flex:none}.line{border:0;border-top:1px solid var(--line);margin:12px 0 9px}.checkbox{display:inline-flex;align-items:center;gap:7px;min-width:0}.checkbox input[type=checkbox]{appearance:none;display:inline-grid;place-items:center;flex:0 0 16px;width:16px;height:16px;margin:0;border:1px solid #c8cdd4;border-radius:4px;background:white;cursor:pointer}.checkbox input[type=checkbox]:checked::after{content:'';width:8px;height:4px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg) translateY(-1px)}.checkbox input[type=checkbox]:focus-visible{outline:2px solid #9cb8dc;outline-offset:2px}.reminder{margin-top:10px;flex-wrap:wrap}.reminder .days{width:35px}
+    .sections{display:flex;gap:10px 15px;align-items:center;flex-wrap:wrap}.section-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.section-item .checkbox{gap:4px}.section-item .checkbox input[type=checkbox]{border-color:transparent;width:13px;height:15px;flex-basis:13px}.section-item .checkbox input[type=checkbox]:not(:checked){border-color:#c8cdd4}.section-item .link{margin-left:0}.muted{color:var(--muted);font-size:12px;line-height:1.45}.hidden{display:none!important}
+    /* One shared popover for all three access settings. */
+    .popover{position:fixed;z-index:50;display:none;width:max-content;min-width:220px;max-width:min(365px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:5px;background:#fff;color:var(--text);border:1px solid #e5e5e5;border-radius:8px;box-shadow:0 5px 20px #0002}.popover.open{display:block}.popover.access{width:350px}.option{display:block;width:100%;position:relative;border:0;background:#fff;color:var(--text);text-align:left;padding:8px 10px 8px 23px;border-radius:5px;line-height:1.4;font-size:14px}.option:hover{background:var(--hover)}.option.active::before{content:'•';position:absolute;left:8px;top:7px;color:var(--accent);font-weight:bold}.popover-title{font-weight:700;padding:8px 9px 6px;font-size:14px}.popover-head{display:flex;align-items:center;justify-content:space-between;padding-right:5px}.close{border:0;background:#f2f2f2;border-radius:50%;width:20px;height:20px;color:#8b8b8;font-size:17px;line-height:20px;padding:0}.close:hover{background:#e8e8e8;color:#333}
+    .rules{border-top:1px solid var(--line);margin:5px 5px 0;padding:10px 6px 4px;display:grid;gap:13px}.rule-block{display:grid;gap:4px;min-width:0}.rule-label{font-size:13px;color:#5c5c5c}.rule-value{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:25px}.rule-value .link{font-size:14px}.rule-options{background:#f7f7f8;border-radius:5px;padding:3px;display:grid;gap:1px;margin-top:1px}.rule-options .option{background:transparent;font-size:13px;padding-top:6px;padding-bottom:6px}.rule-options .option:hover{background:#e9edf1}.rule-options .option.active::before{top:5px}.popover-footer{display:flex;justify-content:flex-end;padding:10px 7px 5px}.done{border:1px solid #d6dce2;border-radius:4px;padding:5px 13px;color:var(--link);background:#fff}.done:hover{background:#f2f5fa}
+    .demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.badge{background:#f4f4f4;color:#777;border-radius:4px;font-size:12px;padding:4px 7px}.fields{display:flex;flex-wrap:wrap;gap:12px 20px;margin:10px 0 16px}.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#666}.field input,.field select{color:var(--text);color-scheme:light;background:white;border:1px solid #d4d4d4;border-radius:5px;padding:7px 9px;min-height:34px}.result{background:#f6f8fb;border-radius:7px;border-left:3px solid #7695bb;padding:12px 14px}.result table{width:100%;border-collapse:collapse;font-size:13px}.result th{font-size:12px;font-weight:400;color:#777;text-align:left;padding:0 13px 9px 0}.result td{padding:10px 13px 10px 0;border-top:1px solid #e5eaf0;vertical-align:top}.result td:nth-child(2),.result td:nth-child(3){color:#173e68;font-weight:600}.result small{display:block;color:#777;font-weight:400;font-size:11px;margin-top:4px}.result-note{margin-top:9px;color:#777;font-size:12px}.disabled{color:#888!important}
+    @media(max-width:560px){main{padding:8px}section{padding:12px}.row{grid-template-columns:1fr;gap:3px;padding:4px 0}.result{padding:9px}.result th,.result td{padding-right:7px;font-size:12px}.sections{gap:9px}.field input,.field select{width:100%;min-width:0}}
+  </style>
+</head>
+<body>
+<main>
+  <section aria-label="Материалы">
+    <h2>Материалы</h2>
+    <div class="row"><span>доступны ученикам</span><div class="control"><button class="link" id="start">с момента регистрации</button><span id="materialSeparator" class="separator">· срок —</span><button class="link" id="materialAccess" aria-label="Срок доступа к материалам">по типу группы</button></div></div>
+    <div class="row"><span>открываются</span><div class="control"><button class="link" id="opening">сразу</button><button class="link hidden" id="advance">после отправки на проверку</button></div></div>
+    <div class="row"><span>отображаются по умолчанию</span><div class="control"><button class="link" id="display">в режиме списка</button></div></div>
+    <div class="row hidden" id="unavailableRow"><span>недоступные</span><div class="control"><button class="link" id="unavailable">отображать серым</button></div></div>
+    <hr class="line">
+    <div class="row"><span>Комментарии и оценки <span class="info" title="Доступны ли комментарии и оценки под материалами курса">i</span></span><button class="link" id="comments">на всех материалах</button></div>
+    <label class="checkbox reminder"><input type="checkbox" id="reminder">Напоминание об обучении, если ученик не был на курсе <span id="reminderPeriod" class="hidden">более <input type="number" class="days" min="1" value="3" aria-label="Дней без посещения"> дней</span><span class="info" title="Напоминание ученику вернуться к обучению">i</span></label>
+  </section>
+
+  <section aria-label="Разделы курса">
+    <h2>Разделы</h2>
+    <div class="sections">
+      <label class="checkbox section-item"><input type="checkbox" checked>Содержание</label>
+      <label class="checkbox section-item"><input type="checkbox" checked>Задания</label>
+      <div class="section-item"><label class="checkbox"><input type="checkbox" checked id="channelEnabled">Канал</label><span id="channelAccessWrap">доступен <button class="link" id="channelAccess" aria-label="Срок доступа к каналу">всегда</button></span></div>
+      <div class="section-item"><label class="checkbox"><input type="checkbox" checked id="chatEnabled">Чат</label><span id="chatAccessWrap">доступен <button class="link" id="chatAccess" aria-label="Срок доступа к чату">всегда</button></span></div>
+    </div>
+  </section>
+
+  <section aria-label="Демонстрация расчёта доступа">
+    <div class="demo-head"><h3>Проверка доступности</h3><span class="badge">Демонстрация</span></div>
+    <div class="muted">Измените настройки выше и тип учебной группы — соответствующие правила применяются автоматически.</div>
+    <div class="fields">
+      <label class="field">Учебная группа<select id="group"><option value="finite">С периодом обучения</option><option value="endless">Бессрочная</option></select></label>
+      <label class="field">Дата записи<input type="date" id="reg" value="2026-12-01"></label>
+      <label class="field group-date">Начало обучения<input type="date" id="from" value="2026-12-01"></label>
+      <label class="field group-date">Окончание обучения<input type="date" id="to" value="2026-12-31"></label>
+    </div>
+    <div class="result" aria-live="polite">
+      <table><thead><tr><th>Раздел</th><th>Доступен с</th><th>Доступ прекращается</th></tr></thead><tbody id="results"></tbody></table>
+      <div class="result-note" id="resultNote">Дата прекращения — первый день, когда доступ уже недоступен.</div>
+    </div>
+  </section>
+</main>
+<div class="popover" id="popover" role="group" aria-label="Настройки доступности"></div>
+<script>
+  const $=id=>document.getElementById(id);
+  const policy=(mode,enrollDays)=>({mode,endless:'enroll',finite:'after',enrollDays,afterDays:7});
+  const state={start:'reg',material:policy('group',100),channel:policy('forever',30),chat:policy('forever',30)};
+  const resources={material:{label:'Материалы',title:'Доступ к материалам'},channel:{label:'Канал',title:'Доступ к каналу'},chat:{label:'Чат',title:'Доступ к чату'}};
+  const rules={endless:[['forever','навсегда'],['enroll','N дней после записи']],finite:[['forever','навсегда'],['end','до окончания периода обучения'],['after','N дней после окончания периода обучения']]};
+  let anchor=null,openRule=null;
+  const pop=$('popover');
+  const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+  function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
+  function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;pop.style.top=(below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
+  function close(){if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;pop.classList.remove('open');pop.replaceChildren()}
+  function open(trigger,build,access=false){if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
+  function selectedOption(text,active,fn){return button('option'+(active?' active':''),text,fn)}
+  function updateLabels(){for(const key of Object.keys(resources)){let p=state[key],b=$(key+'Access');b.textContent=p.mode==='group'?'по типу группы':key==='material'?'навсегда':'всегда';b.title=p.mode==='group'?'Бессрочные: '+ruleText(p,'endless')+'; с периодом: '+ruleText(p,'finite'):''}$('materialSeparator').textContent=state.material.mode==='group'?'· срок —':'и'}
+  function ruleText(p,kind){const value=p[kind];return rules[kind].find(x=>x[0]===value)[1].replace('N',String(value==='after'?p.afterDays:p.enrollDays))}
+
+  function renderAccess(key){
+    let p=state[key];pop.replaceChildren();
+    const head=create('div','popover-head');head.append(create('div','popover-title',resources[key].title),button('close','×',close));pop.append(head);
+    pop.append(selectedOption('Всегда',p.mode==='forever',()=>{p.mode='forever';updateLabels();update();close()}));
+    pop.append(selectedOption('По типу учебной группы',p.mode==='group',()=>{p.mode='group';openRule=null;updateLabels();update();renderAccess(key);position()}));
+    if(p.mode==='group'){
+      const wrap=create('div','rules');
+      for(const kind of ['endless','finite']){
+        const block=create('div','rule-block');block.append(create('div','rule-label',kind==='endless'?'В бессрочных группах':'В группах с периодом обучения'));
+        const val=create('div','rule-value'),value=p[kind],timed=value==='enroll'||value==='after';
+        if(timed){const days=create('input','days');days.type='number';days.min='1';days.max='36500';days.step='1';let field=value==='enroll'?'enrollDays':'afterDays';days.value=p[field];days.setAttribute('aria-label',resources[key].label+': количество дней, '+(kind==='endless'?'бессрочная группа':'группа с периодом'));days.addEventListener('input',()=>{if(days.validity.valid&&days.value!==''){p[field]=Number(days.value);updateLabels();update()}});days.addEventListener('blur',()=>days.value=p[field]);val.append(days)}
+        let label=value==='after'?'дней после окончания обучения':rules[kind].find(x=>x[0]===value)[1].replace('N ','');const ruleButton=button('link',label,()=>{openRule=openRule===kind?null:kind;renderAccess(key);position()});ruleButton.setAttribute('aria-expanded',String(openRule===kind));ruleButton.setAttribute('aria-label','Правило: '+(kind==='endless'?'бессрочная группа':'группа с периодом обучения'));val.append(ruleButton);block.append(val);
+        if(openRule===kind){const list=create('div','rule-options');for(const [v,label] of rules[kind])list.append(selectedOption(label.replace('N',String(v==='after'?p.afterDays:p.enrollDays)),v===value,()=>{p[kind]=v;openRule=null;updateLabels();update();renderAccess(key);position()}));block.append(list)}
+        wrap.append(block);
+      }
+      pop.append(wrap);const footer=create('div','popover-footer');footer.append(button('done','Готово',close));pop.append(footer);
+    }
+  }
+  for(const key of Object.keys(resources)){$(key+'Access').setAttribute('aria-haspopup','true');$(key+'Access').setAttribute('aria-expanded','false');$(key+'Access').addEventListener('click',()=>open($(key+'Access'),()=>renderAccess(key),true))}
+  function bindSimple(id,items,onChange){const b=$(id);let selected=0;b.textContent=items[0];b.setAttribute('aria-haspopup','true');b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>open(b,()=>{items.forEach((item,i)=>pop.append(selectedOption(item,i===selected,()=>{selected=i;b.textContent=item;onChange?.(i);close();update()})))}))}
+  bindSimple('start',['с момента регистрации','с даты начала обучения'],i=>state.start=i===0?'reg':'date');
+  bindSimple('opening',['сразу','последовательно по материалам','последовательно по разделам'],i=>{$('advance').classList.toggle('hidden',i===0);$('unavailableRow').classList.toggle('hidden',i===0)});
+  bindSimple('advance',['после отправки на проверку','после приёмки задания']);bindSimple('display',['в режиме списка','в режиме ленты','в режиме таблицы']);bindSimple('unavailable',['отображать серым','скрывать']);bindSimple('comments',['на всех материалах','запрещены']);
+  $('reminder').addEventListener('change',()=>{$('reminderPeriod').classList.toggle('hidden',!$('reminder').checked)});
+  for(const key of ['channel','chat'])$(key+'Enabled').addEventListener('change',()=>{$(key+'AccessWrap').classList.toggle('hidden',!$(key+'Enabled').checked);if(anchor===$(key+'Access'))close();update()});
+  document.addEventListener('click',e=>{const path=e.composedPath();if(anchor&&!path.includes(pop)&&!path.includes(anchor))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&anchor){const b=anchor;close();b.focus()}});window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
+
+  const parse=v=>{const d=new Date(v+'T00:00:00Z');return v&&Number.isFinite(+d)?d:null};const add=(d,n)=>new Date(+d+86400000*n);const fmt=d=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(d).replace(' г.','');
+  function calculate(p,kind,reg,to){if(p.mode==='forever')return {end:null,description:'Без ограничения срока'};let rule=p[kind];if(rule==='enroll')return {end:add(reg,p.enrollDays),description:p.enrollDays+' дн. после записи'};if(rule==='end')return {end:add(to,1),description:'До окончания периода обучения'};if(rule==='after')return {end:add(to,p.afterDays+1),description:p.afterDays+' полных дней после окончания обучения'};return {end:null,description:'Без ограничения срока'}}
+  function update(){const kind=$('group').value,finite=kind==='finite';document.querySelectorAll('.group-date').forEach(e=>e.classList.toggle('hidden',!finite));let reg=parse($('reg').value),from=parse($('from').value),to=parse($('to').value);$('from').max=$('to').value;$('to').min=$('from').value;$('reg').max=finite?$('to').value:'';const invalid=!reg||(finite&&(!from||!to||from>to||reg>to));const tbody=$('results');tbody.replaceChildren();for(const key of Object.keys(resources)){let tr=create('tr'),label=create('td','',resources[key].label),startCell=create('td'),endCell=create('td'),enabled=key==='material'||$(key+'Enabled').checked;tr.append(label,startCell,endCell);if(!enabled){startCell.textContent='—';endCell.textContent='Раздел отключён';endCell.className='disabled'}else if(invalid){startCell.textContent='—';endCell.textContent='—'}else{let start=key==='material'&&finite&&state.start==='date'&&from>reg?from:reg;let result=calculate(state[key],kind,reg,to);startCell.textContent=fmt(start);endCell.textContent=result.end?fmt(result.end):'Не ограничен';endCell.append(create('small','',result.description))}tbody.append(tr)}$('resultNote').textContent=invalid?'Укажите корректные даты: запись и начало обучения не позднее окончания.':'Дата прекращения — первый день, когда доступа уже нет.'}
+  for(const id of ['group','reg','from','to'])$(id).addEventListener('input',update);updateLabels();update();
+</script>
+</body>
+</html>
