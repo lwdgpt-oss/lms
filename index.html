@@ -192,7 +192,8 @@
     .access-concept .concept-rule-top { display:flex; align-items:center; justify-content:space-between; gap:var(--offset-offset_m); flex-wrap:wrap; }
     .access-concept .concept-limit { position:relative; gap:var(--offset-offset_2xs); }
     .access-concept .concept-limit .checkbox__box { align-self:center; margin:0; }
-    .access-concept .concept-direct-rule { border-top:1px solid var(--border-border-color); padding-top:var(--offset-offset_s); }
+    .access-concept .concept-direct-rule { border-top:0; padding-top:0; }
+    .popover.ui-menu.access.access-concept.access-concept-fixed { width:300px; max-width:calc(100vw - 32px); }
     .access-concept .concept-summary { color:var(--text-label_text-color); font-size:var(--font-font-size-font-size_s); }
   </style>
 </head>
@@ -273,7 +274,7 @@
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;const previousTop=parseFloat(pop.style.top);pop.style.top=(accessDetail&&Number.isFinite(previousTop)?previousTop:below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
-  function close(){closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact','access-concept');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
+  function close(){closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact','access-concept','access-concept-fixed');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
     const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
@@ -453,6 +454,7 @@
     let p=state[key];closeAccessRuleMenu();pop.replaceChildren();
     const isConcept=['4','5','6'].includes(prototypeVariant);
     pop.classList.toggle('access-concept',isConcept);
+    pop.classList.toggle('access-concept-fixed',prototypeVariant==='4');
     pop.classList.toggle('access-compact',!isConcept&&prototypeVariant!=='1'&&!accessDetail);
     pop.classList.toggle('access-detail-compact',prototypeVariant==='3'&&accessDetail);
     if(isConcept){renderAccessConcept(key,prototypeVariant);return;}
