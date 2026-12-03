@@ -559,7 +559,7 @@
           radio.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});
           radio.addEventListener('change',()=>{if(radio.checked)choose()});
           list.append(row);
-        }else list.append(selectedOption(label,p[kind]===value,choose));
+        }else list.append(selectedOption(value==='forever'?'без ограничений':label,p[kind]===value,choose));
       }
       block.append(list);wrap.append(block);
     }
