@@ -72,6 +72,7 @@
     main { max-width:1100px; }
     section { background:var(--background-background-color); border:0; box-shadow:none; border-radius:var(--border-radius-border-radius_s); }
     .row { grid-template-columns:300px minmax(0,1fr); align-items:center; }
+    section[aria-label="Материалы"] .row { grid-template-columns:204px minmax(0,1fr); column-gap:12px; }
     .row > span:first-child { color:var(--text-label_text-color); }
     .row .control { justify-content:flex-start; }
     .separator { color:var(--text-text-color); margin:0 2px; }
@@ -97,7 +98,7 @@
     .popover.ui-menu.access .rule-value .days { width:32px; color:var(--text-text-color); text-align:left; }
     .popover.ui-menu .close { background:transparent; }
     .section-item { white-space:normal; }
-    @media(max-width:600px){ .row { grid-template-columns:1fr; gap:4px; } .feedback-settings .row { grid-template-columns:125px minmax(0,1fr); } .reminder .info { margin-left:auto; } }
+    @media(max-width:600px){ .row { grid-template-columns:1fr; gap:4px; } section[aria-label="Материалы"] .row { grid-template-columns:1fr; } .reminder .info { margin-left:auto; } }
   </style>
 </head>
 <body>
@@ -189,7 +190,7 @@
         if(openRule===kind){const list=create('div','rule-options');for(const [v,label] of rules[kind])list.append(selectedOption(label.replace('N',String(v==='after'?p.afterDays:p.enrollDays)),v===value,()=>{p[kind]=v;openRule=null;updateLabels();update();renderAccess(key);position()}));block.append(list)}
         wrap.append(block);
       }
-      pop.append(wrap);const footer=create('div','popover-footer');footer.append(button('done','Готово',close));pop.append(footer);
+      pop.append(wrap);
     }
   }
   for(const key of Object.keys(resources)){$(key+'Access').setAttribute('aria-haspopup','true');$(key+'Access').setAttribute('aria-expanded','false');$(key+'Access').addEventListener('click',()=>open($(key+'Access'),()=>renderAccess(key),true))}
