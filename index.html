@@ -48,7 +48,7 @@
     .checkbox .checkbox__box { display:block; flex:none; }
     .section-item .checkbox__box { margin-right:var(--offset-offset_2xs); }
     .reminder .checkbox__box { align-self:center; margin-bottom:0; margin-right:var(--offset-offset_2xs); }
-    .popover.ui-menu { padding:var(--offset-offset_s); background:var(--components-popuptemplate-background-color_sticky); border:0; border-radius:var(--border-radius-border-radius_s); box-shadow:0 0 var(--blur-shadow-blur_a) var(--color-shadow-color_a); }
+    .popover.ui-menu { padding:var(--offset-offset_m) var(--offset-offset_s) var(--offset-offset_s); background:var(--components-popuptemplate-background-color_sticky); border:0; border-radius:var(--border-radius-border-radius_s); box-shadow:0 0 var(--blur-shadow-blur_a) var(--color-shadow-color_a); }
     .popover .option.ui-menu__item { height:auto; min-height:var(--components-popup-menu-item_height_menu); white-space:normal; padding:8px 10px 8px 23px; font-size:var(--font-font-size-font-size_m); border-radius:var(--components-popup-menu-item_border-radius); }
     .popover .option.ui-menu__item:hover { background:var(--components-dropdownpopup-item_hover_background-color_menu); }
     .popover .option.active::before { color:var(--extra-marker_color); }
@@ -90,11 +90,8 @@
     .popover.ui-menu .ui-menu__radio-marker::before { content:""; width:6px; height:6px; border-radius:50%; background:transparent; }
     .popover.ui-menu .is-selected .ui-menu__radio-marker::before { background:var(--extra-marker_color); }
     .popover.ui-menu .ui-menu__choice-text { white-space:normal; }
-    .popover.ui-menu .ui-menu__header { padding:var(--offset-offset_s) var(--offset-offset_m); }
-    .popover.ui-menu .ui-menu__title { text-transform:uppercase; font-weight:500; color:var(--text-label_text-color); }
     .popover.ui-menu .rule-options { background:var(--background-unaccented_background-color,#f8f8f8); border-radius:var(--border-radius-border-radius_s); }
     .popover.ui-menu.access { overflow:visible; position:fixed; }
-    .popover.ui-menu.access .access-external-close { position:absolute; top:-12px; right:-12px; z-index:2; }
     .popover.ui-menu.access .rules { border-top-color:var(--border-border-color); }
     .popover.ui-menu .close { background:transparent; }
     .section-item { white-space:normal; }
@@ -176,7 +173,7 @@
 
   function renderAccess(key){
     let p=state[key];pop.replaceChildren();
-    const head=create('div','ui-menu__header');head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);const accessClose=button('close-button close-button--external access-external-close','',close);accessClose.setAttribute('aria-label','Закрыть');pop.append(accessClose);
+    const head=create('div','ui-menu__header');head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);const accessClose=button('close-button close-button--external ui-menu__external-close','',close);accessClose.setAttribute('aria-label','Закрыть');pop.append(accessClose);
     pop.append(selectedOption('Всегда',p.mode==='forever',()=>{p.mode='forever';updateLabels();update();close()}));
     pop.append(selectedOption('По типу учебной группы',p.mode==='group',()=>{p.mode='group';openRule=null;updateLabels();update();renderAccess(key);position()}));
     if(p.mode==='group'){
