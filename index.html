@@ -188,13 +188,12 @@
   const state={start:'reg',material:policy('group',100),channel:policy('forever',30),chat:policy('forever',30)};
   const resources={material:{label:'Материалы',title:'Доступ к материалам'},channel:{label:'Групповой чат',title:'Доступ к групповому чату'},chat:{label:'Чат с преподавателем',title:'Доступ к чату с преподавателем'}};
   const rules={endless:[['forever','навсегда'],['enroll','N дней после записи']],finite:[['forever','навсегда'],['end','до окончания периода обучения'],['after','N дней после окончания периода обучения']]};
-  const DEBUG_PIN_MATERIAL_ACCESS=true; // Временно: закрепить меню «Доступ к материалам» открытым.
   let anchor=null,openRule=null;
   const pop=$('popover');
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;pop.style.top=(below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
-  function close(){if(DEBUG_PIN_MATERIAL_ACCESS&&anchor===$('materialAccess'))return;if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;pop.classList.remove('open');pop.replaceChildren()}
+  function close(){if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
     const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
@@ -211,7 +210,7 @@
   function renderAccess(key){
     let p=state[key];pop.replaceChildren();
     const head=create('div','ui-menu__header');head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);const accessClose=button('close-button close-button--external ui-menu__external-close','',close);accessClose.setAttribute('aria-label','Закрыть');pop.append(accessClose);
-    pop.append(selectedOption('Всегда',p.mode==='forever',()=>{p.mode='forever';updateLabels();update();if(DEBUG_PIN_MATERIAL_ACCESS&&key==='material'){renderAccess(key);position()}else close()}));
+    pop.append(selectedOption('Всегда',p.mode==='forever',()=>{p.mode='forever';updateLabels();update();close()}));
     pop.append(selectedOption('По типу учебной группы',p.mode==='group',()=>{p.mode='group';openRule=null;updateLabels();update();renderAccess(key);position()}));
     if(p.mode==='group'){
       const wrap=create('div','rules');
@@ -306,7 +305,6 @@
   function calculate(p,kind,reg,to){if(p.mode==='forever')return {end:null,description:'Без ограничения срока'};let rule=p[kind];if(rule==='enroll')return {end:add(reg,p.enrollDays),description:p.enrollDays+' дн. после записи'};if(rule==='end')return {end:add(to,1),description:'До окончания периода обучения'};if(rule==='after')return {end:add(to,p.afterDays+1),description:p.afterDays+' полных дней после окончания обучения'};return {end:null,description:'Без ограничения срока'}}
   function update(){const kind=$('group').value,finite=kind==='finite';document.querySelectorAll('.group-date').forEach(e=>{e.classList.toggle('is-inactive',!finite);e.querySelector('input').disabled=!finite;});let reg=parse($('reg').value),from=parse($('from').value),to=parse($('to').value);$('from').max=$('to').value;$('to').min=$('from').value;$('reg').max=finite?$('to').value:'';const invalid=!reg||(finite&&(!from||!to||from>to||reg>to));const tbody=$('results');tbody.replaceChildren();for(const key of Object.keys(resources)){let tr=create('tr'),label=create('td','',resources[key].label),startCell=create('td'),endCell=create('td'),enabled=key==='material'||$(key+'Enabled').checked;tr.append(label,startCell,endCell);if(!enabled){startCell.textContent='—';endCell.textContent='Раздел отключён';endCell.className='disabled';endCell.append(create('small','', ' '))}else if(invalid){startCell.textContent='—';endCell.textContent='—';endCell.append(create('small','', ' '))}else{let start=key==='material'&&finite&&state.start==='date'&&from>reg?from:reg;let result=calculate(state[key],kind,reg,to);startCell.textContent=fmt(start);endCell.textContent=result.end?fmt(result.end):'Не ограничен';endCell.append(create('small','',result.description))}tbody.append(tr)}$('resultNote').textContent=invalid?'Укажите корректные даты: запись и начало обучения не позднее окончания.':'Дата прекращения — первый день, когда доступа уже нет.'}
   for(const id of ['group','reg','from','to'])$(id).addEventListener('input',update);updateLabels();update();
-  if(DEBUG_PIN_MATERIAL_ACCESS)open($('materialAccess'),()=>renderAccess('material'),true);
 </script>
 </body>
 </html>
