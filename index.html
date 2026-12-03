@@ -47,7 +47,7 @@
     .checkbox .checkbox__input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; appearance:none; margin:0; padding:0; }
     .checkbox .checkbox__box { display:block; flex:none; }
     .section-item .checkbox__box { margin-right:var(--offset-offset_2xs); }
-    .reminder .checkbox__box { margin-right:var(--offset-offset_2xs); }
+    .reminder .checkbox__box { align-self:center; margin-bottom:0; margin-right:var(--offset-offset_2xs); }
     .popover.ui-menu { padding:var(--offset-offset_s); background:var(--components-popuptemplate-background-color_sticky); border:0; border-radius:var(--border-radius-border-radius_s); box-shadow:0 0 var(--blur-shadow-blur_a) var(--color-shadow-color_a); }
     .popover .option.ui-menu__item { height:auto; min-height:var(--components-popup-menu-item_height_menu); white-space:normal; padding:8px 10px 8px 23px; font-size:var(--font-font-size-font-size_m); border-radius:var(--components-popup-menu-item_border-radius); }
     .popover .option.ui-menu__item:hover { background:var(--components-dropdownpopup-item_hover_background-color_menu); }
@@ -110,7 +110,7 @@
       <div class="row"><span>оценки</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="ratings">разрешены</button></div></div>
       <div class="row"><span>комментарии</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="comments">разрешены</button></div></div>
     </div>
-    <label class="checkbox checkbox--outlined reminder"><input type="checkbox" class="checkbox__input" id="reminder"><span class="checkbox__box" aria-hidden="true"></span>Напоминание об обучении, если ученик не был на курсе <span id="reminderPeriod" class="hidden">более <input type="number" class="days" min="1" value="3" aria-label="Дней без посещения"> дней</span><span class="info saby-icon24" title="Напоминание ученику вернуться к обучению" aria-label="Информация">&#xe68b;</span></label>
+    <label class="checkbox checkbox--outlined reminder"><input type="checkbox" class="checkbox__input" id="reminder"><span class="checkbox__box" aria-hidden="true"></span><span class="checkbox__caption">Напоминание об обучении, если ученик не был на курсе <span id="reminderPeriod" class="hidden">более <input type="number" class="days" min="1" value="3" aria-label="Дней без посещения"> дней</span></span><span class="info saby-icon24" title="Напоминание ученику вернуться к обучению" aria-label="Информация">&#xe68b;</span></label>
   </section>
 
   <section aria-label="Разделы курса">
