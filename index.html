@@ -96,7 +96,7 @@
 <main>
   <section aria-label="Материалы">
     <h2>Материалы</h2>
-    <div class="row"><span>доступны ученикам</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="start">с момента регистрации</button><span id="materialSeparator" class="separator">срок —</span><button class="link btn btn--link btn--style-link btn--size-m" id="materialAccess" aria-label="Срок доступа к материалам">по типу группы</button></div></div>
+    <div class="row"><span>доступны ученикам</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="start">с момента регистрации</button><span id="materialSeparator" class="separator">срок</span><button class="link btn btn--link btn--style-link btn--size-m" id="materialAccess" aria-label="Срок доступа к материалам">по типу группы</button></div></div>
     <div class="row"><span>открываются</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="opening">сразу</button><button class="link hidden" id="advance">после отправки на проверку</button></div></div>
     <div class="row"><span>отображаются по умолчанию</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="display">в режиме списка</button></div></div>
     <div class="row hidden" id="unavailableRow"><span>недоступные</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="unavailable">отображать серым</button></div></div>
@@ -155,7 +155,7 @@
     item.addEventListener('click',()=>fn());item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}});
     return item;
   }
-  function updateLabels(){for(const key of Object.keys(resources)){let p=state[key],b=$(key+'Access');b.textContent=p.mode==='group'?'по типу группы':key==='material'?'навсегда':'всегда';b.title=p.mode==='group'?'Бессрочные: '+ruleText(p,'endless')+'; с периодом: '+ruleText(p,'finite'):''}$('materialSeparator').textContent=state.material.mode==='group'?'срок —':'и'}
+  function updateLabels(){for(const key of Object.keys(resources)){let p=state[key],b=$(key+'Access');b.textContent=p.mode==='group'?'по типу группы':key==='material'?'навсегда':'всегда';b.title=p.mode==='group'?'Бессрочные: '+ruleText(p,'endless')+'; с периодом: '+ruleText(p,'finite'):''}$('materialSeparator').textContent=state.material.mode==='group'?'срок':'и'}
   function ruleText(p,kind){const value=p[kind];return rules[kind].find(x=>x[0]===value)[1].replace('N',String(value==='after'?p.afterDays:p.enrollDays))}
 
   function renderAccess(key){
