@@ -237,12 +237,17 @@
     .access-direct-limit .ui-menu__external-actions { align-items:center; gap:4px; background:transparent; }
     .access-direct-limit .ui-menu__external-actions > .close-button { --clb-bg-r:var(--background-opacity-translucent_background-color); }
     .access-direct-limit .ui-menu__header { padding-inline-end:60px; }
-    .prototype-layout[data-variant="7"] .access-summary-inline { display:inline; min-width:0; line-height:20px; }
-    .prototype-layout[data-variant="7"] .access-summary-inline > .link.btn { display:inline; min-height:0; height:auto; white-space:normal; overflow-wrap:anywhere; vertical-align:baseline; }
-    .access-summary-inline .access-reset.btn { display:inline-flex; vertical-align:baseline; width:16px; min-width:16px; height:16px; min-height:16px; padding:0; margin-left:3px; color:var(--icon-unaccented_icon-color); }
-    .access-summary-inline .access-reset .btn__icon { font-family:var(--icon-font-family-s_icon_font-family); font-size:12px; }
+    .prototype-layout[data-variant="7"] .access-summary-inline { display:inline-flex; align-items:center; gap:4px; min-width:0; max-width:100%; line-height:20px; }
+    .prototype-layout[data-variant="7"] .access-summary-inline > .link.btn { display:block; flex:0 1 auto; min-width:0; min-height:0; height:auto; line-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .access-summary-inline .access-reset.btn { display:inline-flex; align-items:center; justify-content:center; flex:0 0 16px; width:16px; min-width:16px; height:16px; min-height:16px; padding:0; margin:0; color:var(--icon-unaccented_icon-color); }
+    .access-summary-inline .access-reset .btn__icon { font-family:var(--icon-font-family-s_icon_font-family); font-size:16px; width:16px; height:16px; line-height:16px; }
     .access-summary-inline .access-reset[hidden] { display:none!important; }
-    .prototype-layout[data-variant="7"] .control:has(#materialSeparator) { display:block; line-height:20px; padding-block:6px; }
+    .prototype-layout[data-variant="7"] .control:has(#materialSeparator) { display:flex; flex-wrap:nowrap; align-items:center; gap:6px; line-height:20px; padding-block:6px; }
+    .prototype-layout[data-variant="7"] .control:has(#materialSeparator) > #start { flex:none; white-space:nowrap; }
+    .prototype-layout[data-variant="7"] #materialSeparator { flex:none; margin:0; }
+    .prototype-layout[data-variant="7"] .control:has(#materialSeparator) > .access-summary-inline { flex:0 1 auto; }
+    .prototype-layout[data-variant="7"] .chat-access-list .control { flex-wrap:nowrap; align-items:center; }
+    .prototype-layout[data-variant="7"] .chat-access-list .control > span:first-child { flex:none; }
   </style>
 </head>
 <body>
