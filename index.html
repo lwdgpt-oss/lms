@@ -54,7 +54,11 @@
     .days { font-family:inherit; color:var(--text-link_text-color); border-bottom-color:var(--border-unaccented_border-color); }
     .fields .field input,.fields .field select { font-family:inherit; background:var(--background-background-color); border-color:var(--border-unaccented_border-color); }
     .result { background:var(--background-unaccented_background-color, #f6f8fb); border-left-color:var(--border-primary_border-color, #7695bb); }
-    .info { font-family:cbuc-icons24, var(--icon-font-family-m_icon_font-family); }
+    /* Шрифт иконок Saby: используется для глифов из каталога, не для буквенных подсказок. */
+    .saby-icon24 { font-family: 'cbuc-icons24', var(--icon-font-family-m_icon_font-family); font-size:24px; font-style:normal; line-height:1; }
+    label.checkbox > input.checkbox__input { position:absolute; left:0; top:0; width:1px; min-width:1px; height:1px; margin:0; padding:0; border:0; opacity:0; pointer-events:none; appearance:none; display:block; }
+    .section-item label.checkbox > input.checkbox__input { position:absolute; width:1px; height:1px; flex-basis:auto; border:0; }
+    label.checkbox > .checkbox__box { display:block; flex:none; background:var(--cb-bg); border:0; }
     @media(max-width:560px){main{padding:var(--offset-offset_m)}section{padding:var(--offset-offset_l)}}
   </style>
 </head>
