@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Настройки доступности курса</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/tokens.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/button/button.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/checkbox/checkbox.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/menu/menu.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/input/input.css">
   <style>
     :root{color-scheme:light;--text:#171717;--link:#244684;--accent:#df8124;--line:#e7e7e7;--muted:#757575;--hover:#f1f3f5}
     *{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:var(--text);font:14px Arial,sans-serif}main{max-width:1010px;margin:0 auto;padding:14px}section{background:#fff;border-radius:10px;padding:14px 13px 16px;margin-bottom:12px}
@@ -17,28 +23,61 @@
     .rules{border-top:1px solid var(--line);margin:5px 5px 0;padding:10px 6px 4px;display:grid;gap:13px}.rule-block{display:grid;gap:4px;min-width:0}.rule-label{font-size:13px;color:#5c5c5c}.rule-value{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:25px}.rule-value .link{font-size:14px}.rule-options{background:#f7f7f8;border-radius:5px;padding:3px;display:grid;gap:1px;margin-top:1px}.rule-options .option{background:transparent;font-size:13px;padding-top:6px;padding-bottom:6px}.rule-options .option:hover{background:#e9edf1}.rule-options .option.active::before{top:5px}.popover-footer{display:flex;justify-content:flex-end;padding:10px 7px 5px}.done{border:1px solid #d6dce2;border-radius:4px;padding:5px 13px;color:var(--link);background:#fff}.done:hover{background:#f2f5fa}
     .demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.badge{background:#f4f4f4;color:#777;border-radius:4px;font-size:12px;padding:4px 7px}.fields{display:flex;flex-wrap:wrap;gap:12px 20px;margin:10px 0 16px}.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#666}.field input,.field select{color:var(--text);color-scheme:light;background:white;border:1px solid #d4d4d4;border-radius:5px;padding:7px 9px;min-height:34px}.result{background:#f6f8fb;border-radius:7px;border-left:3px solid #7695bb;padding:12px 14px}.result table{width:100%;border-collapse:collapse;font-size:13px}.result th{font-size:12px;font-weight:400;color:#777;text-align:left;padding:0 13px 9px 0}.result td{padding:10px 13px 10px 0;border-top:1px solid #e5eaf0;vertical-align:top}.result td:nth-child(2),.result td:nth-child(3){color:#173e68;font-weight:600}.result small{display:block;color:#777;font-weight:400;font-size:11px;margin-top:4px}.result-note{margin-top:9px;color:#777;font-size:12px}.disabled{color:#888!important}
     @media(max-width:560px){main{padding:8px}section{padding:12px}.row{grid-template-columns:1fr;gap:3px;padding:4px 0}.result{padding:9px}.result th,.result td{padding-right:7px;font-size:12px}.sections{gap:9px}.field input,.field select{width:100%;min-width:0}}
+
+    /* Saby UI Kit v1.22.0: tokens + original reusable component classes. */
+    :root {
+      --text: var(--text-text-color);
+      --link: var(--text-link_text-color);
+      --accent: var(--extra-marker_color);
+      --line: var(--border-unaccented_border-color);
+      --muted: var(--text-unaccented_text-color);
+      --hover: var(--components-dropdownpopup-item_hover_background-color_menu);
+    }
+    body,button,input,select,option { font-family: var(--font-font-family-default), Inter, sans-serif; }
+    body { background:var(--background-background-color); color:var(--text-text-color); font-size:var(--font-font-size-font-size_m); }
+    main { max-width:1100px; padding:var(--offset-offset_2xl); }
+    section { background:var(--background-background-color); border:1px solid var(--border-unaccented_border-color); border-radius:var(--border-radius-border-radius_s); padding:var(--offset-offset_2xl); margin-bottom:var(--offset-offset_l); }
+    h2 { font-size:var(--font-font-size-font-size_2xl); font-weight:600; }
+    h3 { font-size:var(--font-font-size-font-size_xl); font-weight:600; }
+    .row { min-height:var(--inline_height-inline_height_xl); }
+    .link.btn { height:auto; min-height:var(--inline_height-inline_height_m); padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; font-size:inherit; text-align:left; text-decoration:underline; text-underline-offset:2px; color:var(--text-link_text-color); }
+    .link.btn:hover { color:var(--text-link_hover_text-color); background:transparent; }
+    .checkbox { gap:0; min-height:var(--components-toggle-checkbox-height_checkbox); align-items:center; }
+    .checkbox .checkbox__input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; appearance:none; margin:0; padding:0; }
+    .checkbox .checkbox__box { display:block; flex:none; }
+    .section-item .checkbox__box { margin-right:var(--offset-offset_2xs); }
+    .reminder .checkbox__box { margin-right:var(--offset-offset_2xs); }
+    .popover.ui-menu { padding:var(--offset-offset_s); background:var(--components-popuptemplate-background-color_sticky); border:0; border-radius:var(--border-radius-border-radius_s); box-shadow:0 0 var(--blur-shadow-blur_a) var(--color-shadow-color_a); }
+    .popover .option.ui-menu__item { height:auto; min-height:var(--components-popup-menu-item_height_menu); white-space:normal; padding:8px 10px 8px 23px; font-size:var(--font-font-size-font-size_m); border-radius:var(--components-popup-menu-item_border-radius); }
+    .popover .option.ui-menu__item:hover { background:var(--components-dropdownpopup-item_hover_background-color_menu); }
+    .popover .option.active::before { color:var(--extra-marker_color); }
+    .days { font-family:inherit; color:var(--text-link_text-color); border-bottom-color:var(--border-unaccented_border-color); }
+    .fields .field input,.fields .field select { font-family:inherit; background:var(--background-background-color); border-color:var(--border-unaccented_border-color); }
+    .result { background:var(--background-unaccented_background-color, #f6f8fb); border-left-color:var(--border-primary_border-color, #7695bb); }
+    .info { font-family:cbuc-icons24, var(--icon-font-family-m_icon_font-family); }
+    @media(max-width:560px){main{padding:var(--offset-offset_m)}section{padding:var(--offset-offset_l)}}
   </style>
 </head>
 <body>
 <main>
   <section aria-label="Материалы">
     <h2>Материалы</h2>
-    <div class="row"><span>доступны ученикам</span><div class="control"><button class="link" id="start">с момента регистрации</button><span id="materialSeparator" class="separator">· срок —</span><button class="link" id="materialAccess" aria-label="Срок доступа к материалам">по типу группы</button></div></div>
-    <div class="row"><span>открываются</span><div class="control"><button class="link" id="opening">сразу</button><button class="link hidden" id="advance">после отправки на проверку</button></div></div>
-    <div class="row"><span>отображаются по умолчанию</span><div class="control"><button class="link" id="display">в режиме списка</button></div></div>
-    <div class="row hidden" id="unavailableRow"><span>недоступные</span><div class="control"><button class="link" id="unavailable">отображать серым</button></div></div>
+    <div class="row"><span>доступны ученикам</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="start">с момента регистрации</button><span id="materialSeparator" class="separator">· срок —</span><button class="link btn btn--link btn--style-link btn--size-m" id="materialAccess" aria-label="Срок доступа к материалам">по типу группы</button></div></div>
+    <div class="row"><span>открываются</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="opening">сразу</button><button class="link hidden" id="advance">после отправки на проверку</button></div></div>
+    <div class="row"><span>отображаются по умолчанию</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="display">в режиме списка</button></div></div>
+    <div class="row hidden" id="unavailableRow"><span>недоступные</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="unavailable">отображать серым</button></div></div>
     <hr class="line">
-    <div class="row"><span>Комментарии и оценки <span class="info" title="Доступны ли комментарии и оценки под материалами курса">i</span></span><button class="link" id="comments">на всех материалах</button></div>
-    <label class="checkbox reminder"><input type="checkbox" id="reminder">Напоминание об обучении, если ученик не был на курсе <span id="reminderPeriod" class="hidden">более <input type="number" class="days" min="1" value="3" aria-label="Дней без посещения"> дней</span><span class="info" title="Напоминание ученику вернуться к обучению">i</span></label>
+    <div class="row"><span>Комментарии и оценки <span class="info" title="Доступны ли комментарии и оценки под материалами курса">i</span></span><button class="link btn btn--link btn--style-link btn--size-m" id="comments">на всех материалах</button></div>
+    <label class="checkbox checkbox--outlined reminder"><input type="checkbox" class="checkbox__input" id="reminder"><span class="checkbox__box" aria-hidden="true"></span>Напоминание об обучении, если ученик не был на курсе <span id="reminderPeriod" class="hidden">более <input type="number" class="days" min="1" value="3" aria-label="Дней без посещения"> дней</span><span class="info" title="Напоминание ученику вернуться к обучению">i</span></label>
   </section>
 
   <section aria-label="Разделы курса">
     <h2>Разделы</h2>
     <div class="sections">
-      <label class="checkbox section-item"><input type="checkbox" checked>Содержание</label>
-      <label class="checkbox section-item"><input type="checkbox" checked>Задания</label>
-      <div class="section-item"><label class="checkbox"><input type="checkbox" checked id="channelEnabled">Канал</label><span id="channelAccessWrap">доступен <button class="link" id="channelAccess" aria-label="Срок доступа к каналу">всегда</button></span></div>
-      <div class="section-item"><label class="checkbox"><input type="checkbox" checked id="chatEnabled">Чат</label><span id="chatAccessWrap">доступен <button class="link" id="chatAccess" aria-label="Срок доступа к чату">всегда</button></span></div>
+      <label class="checkbox checkbox--outlined section-item"><input type="checkbox" class="checkbox__input" checked><span class="checkbox__box" aria-hidden="true"></span>Содержание</label>
+      <label class="checkbox checkbox--outlined section-item"><input type="checkbox" class="checkbox__input" checked><span class="checkbox__box" aria-hidden="true"></span>Задания</label>
+      <div class="section-item"><label class="checkbox checkbox--outlined"><input type="checkbox" class="checkbox__input" checked id="channelEnabled"><span class="checkbox__box" aria-hidden="true"></span>Канал</label><span id="channelAccessWrap">доступен <button class="link btn btn--link btn--style-link btn--size-m" id="channelAccess" aria-label="Срок доступа к каналу">всегда</button></span></div>
+      <div class="section-item"><label class="checkbox checkbox--outlined"><input type="checkbox" class="checkbox__input" checked id="chatEnabled"><span class="checkbox__box" aria-hidden="true"></span>Чат</label><span id="chatAccessWrap">доступен <button class="link btn btn--link btn--style-link btn--size-m" id="chatAccess" aria-label="Срок доступа к чату">всегда</button></span></div>
     </div>
   </section>
 
@@ -57,7 +96,7 @@
     </div>
   </section>
 </main>
-<div class="popover" id="popover" role="group" aria-label="Настройки доступности"></div>
+<div class="popover ui-menu" id="popover" role="group" aria-label="Настройки доступности"></div>
 <script>
   const $=id=>document.getElementById(id);
   const policy=(mode,enrollDays)=>({mode,endless:'enroll',finite:'after',enrollDays,afterDays:7});
@@ -71,7 +110,7 @@
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;pop.style.top=(below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
   function close(){if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
-  function selectedOption(text,active,fn){return button('option'+(active?' active':''),text,fn)}
+  function selectedOption(text,active,fn){return button('option ui-menu__item'+(active?' active':''),text,fn)}
   function updateLabels(){for(const key of Object.keys(resources)){let p=state[key],b=$(key+'Access');b.textContent=p.mode==='group'?'по типу группы':key==='material'?'навсегда':'всегда';b.title=p.mode==='group'?'Бессрочные: '+ruleText(p,'endless')+'; с периодом: '+ruleText(p,'finite'):''}$('materialSeparator').textContent=state.material.mode==='group'?'· срок —':'и'}
   function ruleText(p,kind){const value=p[kind];return rules[kind].find(x=>x[0]===value)[1].replace('N',String(value==='after'?p.afterDays:p.enrollDays))}
 
