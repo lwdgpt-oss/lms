@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/property-editor/property-editor.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/arrow-button/arrow-button.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/back/back.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/tumbler/tumbler.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/switch/switch.css">
   <style>
     :root{color-scheme:light;--text:#171717;--link:#244684;--accent:#df8124;--line:#e7e7e7;--muted:#757575;--hover:#f1f3f5}
     *{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:var(--text);font:14px Arial,sans-serif}main{max-width:1010px;margin:0 auto;padding:14px}section{background:#fff;border-radius:10px;padding:14px 13px 16px;margin-bottom:12px}
@@ -176,32 +178,22 @@
       .popover.access.access-detail-compact .rule-value { flex-wrap:wrap; }
     }
     .popover.access .access-detail-rules .rule-value .link.btn { text-align:left; }
-    /* Exploratory variants 4 and 5 — deliberately independent of the existing menu variants. */
-    .popover.ui-menu.access.access-concept { width:360px; min-width:0; max-width:calc(100vw - 32px); padding:12px; }
-    .access-concept .ui-menu__header { padding-left:4px; margin-bottom:8px; }
-    .access-concept .concept-body { display:grid; gap:10px; padding:0 4px 4px; }
-    .access-concept .concept-mode { display:grid; grid-template-columns:1fr 1.5fr; gap:3px; padding:3px; border-radius:7px; background:#F0F1F4; }
-    .access-concept .concept-mode button { background:transparent; color:var(--text-label_text-color); border:0; border-radius:5px; padding:7px 4px; font-size:13px; white-space:nowrap; }
-    .access-concept .concept-mode button[aria-pressed="true"] { background:white; color:var(--text-text-color); box-shadow:0 1px 3px #00000014; }
-    .access-concept .concept-rule { display:grid; gap:5px; min-width:0; }
-    .access-concept .concept-label { color:var(--text-label_text-color); font-size:13px; }
-    .access-concept .concept-controls { display:flex; gap:6px; align-items:center; min-width:0; }
-    .access-concept .concept-select, .access-concept .concept-number { font:inherit; border:1px solid var(--border-unaccented_border-color); border-radius:5px; background:var(--background-background-color); color:var(--text-text-color); min-height:30px; padding:4px 7px; min-width:0; }
-    .access-concept .concept-select { flex:1; width:0; }
-    .access-concept .concept-number { width:62px; flex:none; text-align:left; }
-    .access-concept .concept-unit { font-size:13px; flex:none; }
-    .access-concept .concept-limit { display:flex; align-items:center; gap:6px; color:var(--text-text-color); cursor:pointer; font-size:13px; }
-    .access-concept .concept-limit input { accent-color:var(--extra-marker_color); margin:0; width:14px; height:14px; flex:none; }
-    .access-concept .concept-rule-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-    .access-concept .concept-switch { display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; }
-    .access-concept .concept-switch input { appearance:none; margin:0; width:30px; height:18px; border:0; border-radius:10px; background:#D1D5DD; flex:none; cursor:pointer; position:relative; }
-    .access-concept .concept-switch input:before { content:""; position:absolute; width:14px; height:14px; top:2px; left:2px; background:white; border-radius:50%; box-shadow:0 1px 2px #0002; }
-    .access-concept .concept-switch input:checked { background:var(--extra-marker_color); }
-    .access-concept .concept-switch input:checked:before { transform:translateX(12px); }
-    .access-concept .concept-direct-rule { border-top:1px solid var(--border-border-color); padding-top:9px; }
-    .access-concept .concept-hint { color:var(--text-label_text-color); font-size:12px; line-height:1.35; }
-    .access-concept .concept-summary { font-size:13px; color:var(--text-label_text-color); }
-    .access-concept input:focus-visible, .access-concept button:focus-visible, .access-concept select:focus-visible { outline:2px solid #799BC4; outline-offset:2px; }
+    /* Variants 4 and 5: layout only; controls are Saby UI Kit components. */
+    .popover.ui-menu.access.access-concept { width:max-content; min-width:0; max-width:calc(100vw - 32px); }
+    .access-concept .concept-body { display:grid; gap:var(--offset-offset_s); padding:0 var(--offset-offset_m) var(--offset-offset_xs); }
+    .access-concept .concept-mode { justify-self:start; }
+    .access-concept .concept-rule { display:grid; gap:var(--offset-offset_2xs); min-width:0; }
+    .access-concept .concept-label { color:var(--text-label_text-color); }
+    .access-concept .concept-controls { display:flex; gap:var(--offset-offset_xs); align-items:baseline; flex-wrap:wrap; min-width:0; }
+    .access-concept .concept-number { width:32px; flex:none; }
+    .access-concept .concept-number .input__control { appearance:textfield; text-align:left; }
+    .access-concept .concept-number .input__control::-webkit-inner-spin-button,
+    .access-concept .concept-number .input__control::-webkit-outer-spin-button { appearance:none; margin:0; }
+    .access-concept .concept-rule-top { display:flex; align-items:center; justify-content:space-between; gap:var(--offset-offset_m); flex-wrap:wrap; }
+    .access-concept .concept-limit { position:relative; gap:var(--offset-offset_2xs); }
+    .access-concept .concept-limit .checkbox__box { align-self:center; margin:0; }
+    .access-concept .concept-direct-rule { border-top:1px solid var(--border-border-color); padding-top:var(--offset-offset_s); }
+    .access-concept .concept-summary { color:var(--text-label_text-color); font-size:var(--font-font-size-font-size_s); }
   </style>
 </head>
 <body>
@@ -323,12 +315,12 @@
     accessRuleMenu.style.left=Math.max(8,Math.min(x,innerWidth-menu.width-20))+'px';
     accessRuleMenu.style.top=Math.max(8,Math.min(y,innerHeight-menu.height-8))+'px';
   }
-  function openAccessRuleMenu(key,kind,trigger){
+  function openAccessRuleMenu(key,kind,trigger,options=rules[kind]){
     if(accessRuleTrigger===trigger){closeAccessRuleMenu();return;}
     closeAccessRuleMenu();
     accessRuleTrigger=trigger;trigger.setAttribute('aria-expanded','true');
     const p=state[key],list=create('ul','ui-menu__list');
-    for(const [value,label] of rules[kind]){
+    for(const [value,label] of options){
       const li=create('li');
       const option=selectedOption(label.replace('N',String(value==='after'?p.afterDays:p.enrollDays)),p[kind]===value,()=>{
         p[kind]=value;updateLabels();update();closeAccessRuleMenu();renderAccess(key);position();
@@ -381,61 +373,67 @@
     pop.append(wrap);
   }
   // Variant 4: compact form; variant 5: direct duration controls with no nested menus.
+  // Variants 4 and 5 use the same domain rules, with different mode controls.
+  function normalizeConceptRules(p,variant){
+    if(variant==='4'&&p.mode==='group'){
+      p.endless='enroll';
+      if(p.finite==='forever')p.finite='after';
+    }
+  }
+  function conceptNumber(key,kind,value){
+    const wrapper=create('label','input input--size-m concept-number');
+    const body=create('span','input__body'),field=create('span','input__field');
+    const number=ruleNumber(key,kind,value);
+    number.className='input__control';
+    number.dataset.conceptFocus='days-'+kind;
+    field.append(number);body.append(field);wrapper.append(body);return wrapper;
+  }
   function renderAccessConcept(key,variant){
-    const p=state[key],head=create('div','ui-menu__header');
+    const p=state[key];normalizeConceptRules(p,variant);updateLabels();update();
+    const head=create('div','ui-menu__header');
     head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);
     const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);
     const body=create('div','concept-body');pop.append(body);
-    function refresh(focusId){updateLabels();update();renderAccess(key);position();if(focusId)pop.querySelector('[data-concept-focus="'+focusId+'"]')?.focus()}
+    function refresh(focusId){normalizeConceptRules(p,variant);updateLabels();update();renderAccess(key);position();if(focusId)pop.querySelector('[data-concept-focus="'+focusId+'"]')?.focus()}
     if(variant==='4'){
-      const mode=create('div','concept-mode');mode.setAttribute('role','group');mode.setAttribute('aria-label','Срок доступа');
-      for(const [value,label] of [['forever','Всегда'],['group','По типу группы']]){
-        const b=button('',label,()=>{p.mode=value;refresh('mode-'+value)});b.setAttribute('aria-pressed',String(p.mode===value));b.dataset.conceptFocus='mode-'+value;mode.append(b);
+      const mode=create('div','tumbler tumbler--size-m concept-mode');mode.setAttribute('role','radiogroup');mode.setAttribute('aria-label','Срок доступа');
+      for(const [value,label] of [['forever','Всегда'],['group','Ограничен']]){
+        const item=create('label','tumbler__item'),input=create('input','tumbler__input');
+        input.type='radio';input.name='concept-mode-'+key;input.value=value;input.checked=p.mode===value;input.dataset.conceptFocus='mode-'+value;
+        input.addEventListener('change',()=>{if(input.checked){p.mode=value;refresh('mode-'+value)}});
+        item.append(input,create('span','tumbler__caption',label));mode.append(item);
       }
       body.append(mode);
     }else{
-      const label=create('label','concept-switch'),toggle=create('input');toggle.type='checkbox';toggle.checked=p.mode==='group';toggle.dataset.conceptFocus='mode-switch';
+      const label=create('label','switch switch--size-m'),toggle=create('input','switch__input');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.checked=p.mode==='group';toggle.dataset.conceptFocus='mode-switch';
       toggle.addEventListener('change',()=>{p.mode=toggle.checked?'group':'forever';refresh('mode-switch')});
-      label.append(toggle,create('span','','Разные сроки по типу группы'));body.append(label);
+      label.append(toggle,create('span','switch__button'),create('span','switch__caption','Ограничен по типу группы'));body.append(label);
     }
-    if(p.mode==='forever'){body.append(create('div','concept-summary','Доступ без ограничения срока для всех групп.'));return;}
+    if(p.mode==='forever')return;
     for(const kind of ['endless','finite']){
       const isEndless=kind==='endless',groupLabel=isEndless?'Бессрочные группы':'Группы с периодом обучения';
       const block=create('div','concept-rule'+(variant==='5'?' concept-direct-rule':''));
       const label=create('div','concept-label',groupLabel),controls=create('div','concept-controls');
       const value=p[kind];
-      if(variant==='4'){
-        block.append(label);
-        const select=create('select','concept-select');select.setAttribute('aria-label',groupLabel+': срок доступа');select.dataset.conceptFocus='rule-'+kind;
-        const names={forever:'Навсегда',enroll:'После записи',end:'До окончания обучения',after:'После окончания обучения'};
-        for(const [v] of rules[kind]){const opt=create('option','',names[v]);opt.value=v;select.append(opt)}select.value=value;
-        select.addEventListener('change',()=>{p[kind]=select.value;refresh('rule-'+kind)});
-        if(value==='enroll'||value==='after'){
-          const number=ruleNumber(key,kind,value);number.classList.add('concept-number');controls.append(number,create('span','concept-unit','дн.'));
-        }
-        controls.append(select);block.append(controls);
-      }else{
-        const top=create('div','concept-rule-top'),checkLabel=create('label','concept-limit'),unlimited=create('input');unlimited.type='checkbox';unlimited.checked=value==='forever';unlimited.dataset.conceptFocus='unlimited-'+kind;
+      if(variant==='5'){
+        const top=create('div','concept-rule-top'),checkLabel=create('label','checkbox checkbox--outlined concept-limit'),unlimited=create('input','checkbox__input');
+        unlimited.type='checkbox';unlimited.checked=value==='forever';unlimited.dataset.conceptFocus='unlimited-'+kind;
         unlimited.setAttribute('aria-label',groupLabel+': без ограничений');
         unlimited.addEventListener('change',()=>{p[kind]=unlimited.checked?'forever':isEndless?'enroll':'after';refresh('unlimited-'+kind)});
-        checkLabel.append(unlimited,create('span','','Без ограничений'));top.append(label,checkLabel);block.append(top);
-        if(value!=='forever'){
-          const number=create('input','concept-number');number.type='number';number.min=isEndless?'1':'0';number.max='36500';number.step='1';
-          number.value=isEndless?p.enrollDays:value==='end'?0:p.afterDays;
-          number.setAttribute('aria-label',groupLabel+': количество дней');number.dataset.conceptFocus='days-'+kind;
-          const unit=create('span','concept-unit',isEndless?'дн. после записи':'дн. после окончания обучения');
-          number.addEventListener('input',()=>{
-            if(!number.validity.valid||number.value==='')return;
-            const n=Number(number.value);
-            if(isEndless){p[kind]='enroll';p.enrollDays=n;}
-            else if(n===0){p[kind]='end';}
-            else{p[kind]='after';p.afterDays=n;}
-            updateLabels();update();
-          });
-          number.addEventListener('blur',()=>{number.value=isEndless?p.enrollDays:p[kind]==='end'?0:p.afterDays});
-          controls.append(number,unit);block.append(controls);
-          if(!isEndless)block.append(create('div','concept-hint','0 дней — доступ до окончания обучения.'));
+        const box=create('span','checkbox__box');box.setAttribute('aria-hidden','true');
+        checkLabel.append(unlimited,box,create('span','checkbox__caption','Без ограничений'));top.append(label,checkLabel);block.append(top);
+      }else block.append(label);
+      if(value!=='forever'){
+        if(isEndless){
+          controls.append(conceptNumber(key,kind,'enroll'),create('span','','дн. после записи'));
+        }else{
+          const text=value==='end'?'До окончания обучения':'После окончания обучения';
+          const trigger=button('link btn btn--link btn--style-link btn--size-m','',()=>openAccessRuleMenu(key,kind,trigger,[['end','До окончания обучения'],['after','После окончания обучения']]));
+          trigger.append(create('span','btn__caption',text));trigger.dataset.accessRule=kind;trigger.setAttribute('aria-haspopup','true');trigger.setAttribute('aria-expanded','false');
+          controls.append(trigger);
+          if(value==='after')controls.append(conceptNumber(key,kind,'after'),create('span','','дн.'));
         }
+        block.append(controls);
       }
       body.append(block);
     }
