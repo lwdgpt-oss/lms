@@ -207,6 +207,9 @@
     #sectionsMenu .ui-menu__item { display:flex; align-items:center; position:relative; }
     #sectionsMenu .checkbox__box { align-self:center; margin-bottom:0; visibility:visible; }
     @media(max-width:600px){ .course-sections { grid-template-columns:minmax(0,1fr); } .course-sections .section-settings-row { grid-template-columns:minmax(0,1fr); gap:4px; } }
+    .popover.ui-menu.access.access-direct-limit { width:max-content; min-width:0; max-width:calc(100vw - 32px); }
+    .popover.access.access-direct-limit .rules { border:0; margin-top:0; padding-top:0; }
+    .popover.access.access-direct-limit .rule-value .link.btn { text-align:left; }
   </style>
 </head>
 <body>
@@ -254,6 +257,7 @@
     <div class="df-devices"><span class="df-device is-on" title="Ноутбук"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 5C1 3.34315 2.34315 2 4 2H12C13.6569 2 15 3.34315 15 5V12H1V5ZM4 3H12C13.1046 3 14 3.89543 14 5V11H2V5C2 3.89543 2.89543 3 4 3Z"/><path fill="currentColor" fill-rule="evenodd" d="M1 14.5C1 13.6716 1.67157 13 2.5 13H13.5C14.3284 13 15 13.6716 15 14.5C15 15.3284 14.3284 16 13.5 16H2.5C1.67157 16 1 15.3284 1 14.5ZM2.5 14H13.5C13.7761 14 14 14.2239 14 14.5C14 14.7761 13.7761 15 13.5 15H2.5C2.22386 15 2 14.7761 2 14.5C2 14.2239 2.22386 14 2.5 14Z"/></svg></span></div>
     <div class="df-size">1024x768&nbsp; ноутбук (4:3)</div>
     <div class="df-options" id="prototypeVariants" role="radiogroup" aria-label="Варианты макета">
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="7"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 7</span></button>
       <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="1"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 1</span></button>
       <button type="button" class="df-radio is-on" role="radio" aria-checked="true" tabindex="0" data-variant="2"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 2</span></button>
       <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="3"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 3</span></button>
@@ -277,6 +281,9 @@
   const $=id=>document.getElementById(id);
   const policy=(mode,enrollDays)=>({mode,endless:'enroll',finite:'after',enrollDays,afterDays:7});
   const state={start:'reg',material:policy('group',100),channel:policy('forever',30),chat:policy('forever',30)};
+  // Direct-limit scenario has its own policies so testing it cannot change the previous six variants.
+  const originalPolicies={material:state.material,channel:state.channel,chat:state.chat};
+  const directPolicies=Object.fromEntries(Object.entries(originalPolicies).map(([key,p])=>[key,{...p,mode:'forever',endless:'forever',finite:'forever'}]));
   const resources={material:{label:'Материалы',title:'Доступ к материалам'},channel:{label:'Групповой чат',title:'Доступ к групповому чату'},chat:{label:'Чат с преподавателем',title:'Доступ к чату с преподавателем'}};
   const rules={endless:[['forever','навсегда'],['enroll','N дней после записи']],finite:[['forever','навсегда'],['end','до окончания периода обучения'],['after','N дней после окончания периода обучения']]};
   let anchor=null,openRule=null,accessDetail=false,prototypeVariant='1';
@@ -285,7 +292,7 @@
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;const previousTop=parseFloat(pop.style.top);pop.style.top=(accessDetail&&Number.isFinite(previousTop)?previousTop:below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
-  function close(){closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact','access-concept','access-concept-fixed');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
+  function close(){closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact','access-concept','access-concept-fixed','access-direct-limit');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
     const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
@@ -336,7 +343,7 @@
     for(const [value,label] of options){
       const li=create('li');
       const option=selectedOption(label.replace('N',String(value==='after'?p.afterDays:p.enrollDays)),p[kind]===value,()=>{
-        p[kind]=value;updateLabels();update();closeAccessRuleMenu();renderAccess(key);position();
+        p[kind]=value;if(prototypeVariant==='7')syncDirectPolicy(p);updateLabels();update();closeAccessRuleMenu();renderAccess(key);position();
         pop.querySelector('[data-access-rule="'+kind+'"]')?.focus();
       });
       li.append(option);list.append(li);
@@ -461,12 +468,34 @@
       body.append(block);
     }
   }
+  function syncDirectPolicy(p){
+    p.mode=p.endless==='forever'&&p.finite==='forever'?'forever':'group';
+  }
+  function renderDirectLimit(key){
+    const p=state[key],head=create('div','ui-menu__header');
+    head.append(create('div','ui-menu__title','Ограничить'));pop.append(head);
+    const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);
+    const wrap=create('div','rules');
+    for(const kind of ['endless','finite']){
+      const block=create('div','rule-block');
+      block.append(create('div','rule-label',kind==='endless'?'В бессрочных группах':'В группах с периодом обучения'));
+      const val=create('div','rule-value'),value=p[kind];
+      if(value==='enroll'||value==='after')val.append(conceptNumber(key,kind,value));
+      const label=value==='after'?'дней после окончания обучения':rules[kind].find(x=>x[0]===value)[1].replace('N ','');
+      const trigger=button('link btn btn--link btn--style-link btn--size-m','',()=>openAccessRuleMenu(key,kind,trigger));
+      trigger.append(create('span','btn__caption',label));trigger.dataset.accessRule=kind;trigger.setAttribute('aria-haspopup','true');trigger.setAttribute('aria-expanded','false');
+      val.append(trigger);block.append(val);wrap.append(block);
+    }
+    pop.append(wrap);
+  }
   function renderAccess(key){
     let p=state[key];closeAccessRuleMenu();pop.replaceChildren();
     const isConcept=['4','5','6'].includes(prototypeVariant);
     pop.classList.toggle('access-concept',isConcept);
     pop.classList.toggle('access-concept-fixed',prototypeVariant==='4');
-    pop.classList.toggle('access-compact',!isConcept&&prototypeVariant!=='1'&&!accessDetail);
+    pop.classList.toggle('access-compact',!isConcept&&prototypeVariant!=='1'&&prototypeVariant!=='7'&&!accessDetail);
+    pop.classList.toggle('access-direct-limit',prototypeVariant==='7');
+    if(prototypeVariant==='7'){renderDirectLimit(key);return;}
     pop.classList.toggle('access-detail-compact',prototypeVariant==='3'&&accessDetail);
     if(isConcept){renderAccessConcept(key,prototypeVariant);return;}
     if(prototypeVariant!=='1'&&accessDetail){renderAccessDetail(key);const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);return;}
@@ -610,8 +639,12 @@
       button.tabIndex=on?0:-1;
       if(on&&focus)button.focus();
     }
-    prototypeVariant=String(value);
+    const next=String(value),wasDirect=prototypeVariant==='7';
+    if(wasDirect!==(next==='7')){close();for(const key of Object.keys(resources))state[key]=(next==='7'?directPolicies:originalPolicies)[key];}
+    prototypeVariant=next;
     document.querySelector('.prototype-layout').dataset.variant=prototypeVariant;
+    updateLabels();update();
+    if(prototypeVariant==='7'){return;}
     if(anchor){const key=Object.keys(resources).find(k=>$(k+'Access')===anchor);if(key){accessDetail=false;openRule=null;renderAccess(key);position();return;}}
     open($('materialAccess'),()=>renderAccess('material'),true);
   }
@@ -623,7 +656,7 @@
       if(e.key==='Home'||e.key==='End'){e.preventDefault();selectPrototypeVariant(variantButtons[e.key==='Home'?0:variantButtons.length-1].dataset.variant,true)}
     });
   });
-  selectPrototypeVariant(1);
+  selectPrototypeVariant(7);
 </script>
 </body>
 </html>
