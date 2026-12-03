@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/close-button/close-button.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/menu/menu.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/input/input.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/demo-frame/demo-frame.css">
   <style>
     :root{color-scheme:light;--text:#171717;--link:#244684;--accent:#df8124;--line:#e7e7e7;--muted:#757575;--hover:#f1f3f5}
     *{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:var(--text);font:14px Arial,sans-serif}main{max-width:1010px;margin:0 auto;padding:14px}section{background:#fff;border-radius:10px;padding:14px 13px 16px;margin-bottom:12px}
@@ -132,9 +133,21 @@
       section[aria-label="Материалы"] .row > span:first-child { white-space:normal; }
       .reminder .info { margin-left:auto; }
     }
+    /* Right-hand system area: Figma 9719:88011; Saby demo-frame controls. */
+    .prototype-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:10px; align-items:start; min-height:100vh; padding-right:6px; }
+    .prototype-layout > main { width:100%; min-width:0; }
+    .prototype-system.df-panel { position:sticky; top:0; left:auto; width:300px; height:100vh; max-height:100dvh; padding:6px; border-radius:8px; background:#F0F0F0; box-shadow:0 0 var(--blur-shadow-blur_d) var(--color-shadow-color_d); z-index:5; }
+    .prototype-system .df-panel__top { gap:6px; }
+    .prototype-system .df-devices { padding-left:0; }
+    .prototype-system .df-size { padding-left:6px; }
+    .prototype-system .df-options { margin-top:8px; padding:6px 6px; gap:0; }
+    .prototype-system .df-radio { width:100%; min-height:24px; }
+    .prototype-system .df-radio__text { font-size:14px; }
+    @media(max-width:700px) { .prototype-layout { grid-template-columns:minmax(0,1fr); padding-right:0; gap:0; } .prototype-system.df-panel { position:relative; width:auto; height:auto; max-height:none; margin:0 8px 8px; } }
   </style>
 </head>
 <body>
+<div class="prototype-layout">
 <main>
   <section aria-label="Материалы">
     <h2>Материалы</h2>
@@ -174,6 +187,18 @@
     </div>
   </section>
 </main>
+<aside class="df-panel prototype-system" aria-label="Системная панель прототипа">
+  <div class="df-panel__top">
+    <div class="df-devices"><span class="df-device is-on" title="Ноутбук"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 5C1 3.34315 2.34315 2 4 2H12C13.6569 2 15 3.34315 15 5V12H1V5ZM4 3H12C13.1046 3 14 3.89543 14 5V11H2V5C2 3.89543 2.89543 3 4 3Z"/><path fill="currentColor" fill-rule="evenodd" d="M1 14.5C1 13.6716 1.67157 13 2.5 13H13.5C14.3284 13 15 13.6716 15 14.5C15 15.3284 14.3284 16 13.5 16H2.5C1.67157 16 1 15.3284 1 14.5ZM2.5 14H13.5C13.7761 14 14 14.2239 14 14.5C14 14.7761 13.7761 15 13.5 15H2.5C2.22386 15 2 14.7761 2 14.5C2 14.2239 2.22386 14 2.5 14Z"/></svg></span></div>
+    <div class="df-size">1024x768&nbsp; ноутбук (4:3)</div>
+    <div class="df-options" id="prototypeVariants" role="radiogroup" aria-label="Варианты макета">
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="1"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 1</span></button>
+      <button type="button" class="df-radio is-on" role="radio" aria-checked="true" tabindex="0" data-variant="2"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 2</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="3"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 3</span></button>
+    </div>
+  </div>
+</aside>
+</div>
 <div class="ui-menu" id="startMenu" role="group" aria-label="Начало доступа к материалам" hidden>
   <ul class="ui-menu__list">
     <li><label class="ui-menu__item ui-menu__choice"><input class="ui-menu__radio" type="radio" name="start-choice" value="reg" checked><span class="ui-menu__radio-marker" aria-hidden="true"></span><span class="ui-menu__choice-text">с момента регистрации</span></label></li>
@@ -305,6 +330,27 @@
   function calculate(p,kind,reg,to){if(p.mode==='forever')return {end:null,description:'Без ограничения срока'};let rule=p[kind];if(rule==='enroll')return {end:add(reg,p.enrollDays),description:p.enrollDays+' дн. после записи'};if(rule==='end')return {end:add(to,1),description:'До окончания периода обучения'};if(rule==='after')return {end:add(to,p.afterDays+1),description:p.afterDays+' полных дней после окончания обучения'};return {end:null,description:'Без ограничения срока'}}
   function update(){const kind=$('group').value,finite=kind==='finite';document.querySelectorAll('.group-date').forEach(e=>{e.classList.toggle('is-inactive',!finite);e.querySelector('input').disabled=!finite;});let reg=parse($('reg').value),from=parse($('from').value),to=parse($('to').value);$('from').max=$('to').value;$('to').min=$('from').value;$('reg').max=finite?$('to').value:'';const invalid=!reg||(finite&&(!from||!to||from>to||reg>to));const tbody=$('results');tbody.replaceChildren();for(const key of Object.keys(resources)){let tr=create('tr'),label=create('td','',resources[key].label),startCell=create('td'),endCell=create('td'),enabled=key==='material'||$(key+'Enabled').checked;tr.append(label,startCell,endCell);if(!enabled){startCell.textContent='—';endCell.textContent='Раздел отключён';endCell.className='disabled';endCell.append(create('small','', ' '))}else if(invalid){startCell.textContent='—';endCell.textContent='—';endCell.append(create('small','', ' '))}else{let start=key==='material'&&finite&&state.start==='date'&&from>reg?from:reg;let result=calculate(state[key],kind,reg,to);startCell.textContent=fmt(start);endCell.textContent=result.end?fmt(result.end):'Не ограничен';endCell.append(create('small','',result.description))}tbody.append(tr)}$('resultNote').textContent=invalid?'Укажите корректные даты: запись и начало обучения не позднее окончания.':'Дата прекращения — первый день, когда доступа уже нет.'}
   for(const id of ['group','reg','from','to'])$(id).addEventListener('input',update);updateLabels();update();
+  // System panel: mutually exclusive scenario selection. Variant-specific content can be assigned later.
+  const variantButtons=Array.from(document.querySelectorAll('#prototypeVariants [role="radio"]'));
+  function selectPrototypeVariant(value,focus=false){
+    for(const button of variantButtons){
+      const on=button.dataset.variant===String(value);
+      button.classList.toggle('is-on',on);
+      button.setAttribute('aria-checked',String(on));
+      button.tabIndex=on?0:-1;
+      if(on&&focus)button.focus();
+    }
+    document.querySelector('.prototype-layout').dataset.variant=String(value);
+  }
+  variantButtons.forEach((button,index)=>{
+    button.addEventListener('click',()=>selectPrototypeVariant(button.dataset.variant));
+    button.addEventListener('keydown',e=>{
+      const offsets={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1};
+      if(e.key in offsets){e.preventDefault();selectPrototypeVariant(variantButtons[(index+offsets[e.key]+variantButtons.length)%variantButtons.length].dataset.variant,true)}
+      if(e.key==='Home'||e.key==='End'){e.preventDefault();selectPrototypeVariant(variantButtons[e.key==='Home'?0:variantButtons.length-1].dataset.variant,true)}
+    });
+  });
+  selectPrototypeVariant(2);
 </script>
 </body>
 </html>
