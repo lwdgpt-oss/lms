@@ -149,6 +149,11 @@
     @media(max-width:700px) { .prototype-layout { grid-template-columns:minmax(0,1fr); padding-right:0; gap:0; } .prototype-system.df-panel { position:relative; width:auto; height:auto; max-height:none; margin:0 8px 8px; } }
     .popover.access .access-group-row { gap:var(--offset-offset_3xs); }
     .popover.access .access-group-row .item-trailing { margin-inline-start:auto; display:inline-flex; align-items:center; }
+    .popover.ui-menu.access.access-compact { width:max-content; min-width:0; }
+    .popover.access.access-compact .access-group-row { column-gap:0; white-space:nowrap; }
+    .popover.access.access-compact .access-group-row .ui-menu__choice-text { flex:none; white-space:nowrap; }
+    .popover.access.access-compact .access-group-row .item-trailing { margin-inline-start:12px; flex:none; }
+    .popover.access.access-compact .access-group-row .item-trailing .ui-menu__choice-icon { margin-inline-end:0; }
     .popover.access .access-detail-head { padding-left:0; height:var(--components-popup-menu-header_min-height_sticky); margin-bottom:var(--offset-offset_xs); }
     .popover.access .access-detail-head .pe__name { height:auto; line-height:normal; }
     .popover.access .access-detail-head .pe__back { align-self:center; }
@@ -238,7 +243,7 @@
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;const previousTop=parseFloat(pop.style.top);pop.style.top=(accessDetail&&Number.isFinite(previousTop)?previousTop:below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
-  function close(){closeAccessRuleMenu();if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
+  function close(){closeAccessRuleMenu();pop.classList.remove('access-compact');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
     const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
@@ -329,6 +334,7 @@
   }
   function renderAccess(key){
     let p=state[key];closeAccessRuleMenu();pop.replaceChildren();
+    pop.classList.toggle('access-compact',prototypeVariant!=='1'&&!accessDetail);
     if(prototypeVariant!=='1'&&accessDetail){renderAccessDetail(key);const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);return;}
 
     const head=create('div','ui-menu__header');head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);const accessClose=button('close-button close-button--external ui-menu__external-close','',close);accessClose.setAttribute('aria-label','Закрыть');pop.append(accessClose);
