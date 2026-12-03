@@ -161,8 +161,10 @@
     .popover.access .access-detail-rules { border-top:0; margin-top:0; padding-top:0; }
     .popover.access .access-detail-rules .rule-options { display:grid; gap:2px; }
     .popover.access .access-detail-rules .ui-menu__choice { padding-left:0; }
-    .popover.access .access-detail-rules .rule-option-timed { display:flex; align-items:center; gap:4px; }
-    .popover.access .access-detail-rules .rule-option-timed .ui-menu__choice-text { display:flex; align-items:baseline; gap:5px; white-space:normal; }
+    .popover.access .access-detail-rules .rule-option-timed { display:flex; align-items:center; gap:4px; padding:0 var(--offset-offset_xs) 0 0; cursor:pointer; }
+    .popover.access .access-detail-rules .rule-option-timed:is(:hover,:focus-within) { background:var(--components-dropdownpopup-item_hover_background-color_menu); }
+    .popover.access .access-detail-rules .rule-option-timed .ui-menu__choice-text { display:block; min-width:0; flex:1; white-space:normal; padding:3px 0; line-height:1.4; }
+    .popover.access .access-detail-rules .rule-option-timed .days { background:transparent; cursor:text; }
     .popover.access .access-detail-rules .days { width:32px; color:var(--text-text-color); text-align:left; flex:none; }
     .popover.ui-menu.access.access-detail-compact { width:max-content; min-width:0; max-width:calc(100vw - 32px); }
     .popover.access.access-detail-compact .rule-value { flex-wrap:nowrap; }
@@ -331,22 +333,20 @@
       for(const [value,label] of rules[kind]){
         const timed=value==='enroll'||value==='after';
         const choose=()=>{p[kind]=value;updateLabels();update();renderAccess(key);position()};
-        const item=selectedOption(timed?label.replace('N ',''):label,p[kind]===value,choose);
         if(timed){
-          item.classList.add('rule-option-timed');
-          const caption=item.querySelector('.ui-menu__choice-text');
+          // A single Saby menu item: marker, editable number and caption share one hover surface.
+          const row=create('div','ui-menu__item ui-menu__choice rule-option-timed'+(p[kind]===value?' is-selected':''));
+          const radio=create('input','ui-menu__radio');radio.type='radio';radio.checked=p[kind]===value;
+          radio.setAttribute('aria-label',label.replace('N','Количество'));
+          const marker=create('span','ui-menu__radio-marker');marker.setAttribute('aria-hidden','true');
           const days=ruleNumber(key,kind,value);
-          // Keep the numeric field outside the radio label so editing does not trigger a selection or rerender.
-          const row=create('div','rule-option-timed');
-          item.style.flex='1';caption.textContent=label.replace('N ','');
-          const marker=item.querySelector('.ui-menu__radio-marker');
-          // Split the choice into marker and text around the actual input, keeping its baseline aligned.
-          item.removeChild(caption);item.style.flex='none';item.style.width='auto';
-          item.setAttribute('aria-label',label.replace('N',String(days.value)));
-          const textButton=button('link',label.replace('N ',''),choose);
-          textButton.style.color='var(--text-text-color)';textButton.style.textDecoration='none';textButton.style.textAlign='left';
-          row.append(item,days,textButton);list.append(row);
-        }else list.append(item);
+          const caption=create('span','ui-menu__choice-text',label.replace('N ',''));
+          row.append(radio,marker,days,caption);
+          row.addEventListener('click',e=>{if(e.target===days)return;e.preventDefault();choose()});
+          radio.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose()}});
+          radio.addEventListener('change',()=>{if(radio.checked)choose()});
+          list.append(row);
+        }else list.append(selectedOption(label,p[kind]===value,choose));
       }
       block.append(list);wrap.append(block);
     }
