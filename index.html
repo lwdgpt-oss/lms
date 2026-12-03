@@ -147,10 +147,11 @@
     .prototype-system .df-radio { width:100%; min-height:24px; }
     .prototype-system .df-radio__text { font-size:14px; }
     @media(max-width:700px) { .prototype-layout { grid-template-columns:minmax(0,1fr); padding-right:0; gap:0; } .prototype-system.df-panel { position:relative; width:auto; height:auto; max-height:none; margin:0 8px 8px; } }
-    .popover.access .access-group-row { display:flex; align-items:center; gap:4px; padding-right:var(--offset-offset_s); }
-    .popover.access .access-group-row > .ui-menu__choice { flex:1; min-width:0; }
-    .popover.access .access-group-row > .arrow-button { flex:none; }
-    .popover.access .access-detail-head { padding-left:0; height:44px; margin-bottom:var(--offset-offset_xs); }
+    .popover.access .access-group-row { gap:var(--offset-offset_3xs); }
+    .popover.access .access-group-row .item-trailing { margin-inline-start:auto; display:inline-flex; align-items:center; }
+    .popover.access .access-detail-head { padding-left:0; height:var(--components-popup-menu-header_min-height_sticky); margin-bottom:var(--offset-offset_xs); }
+    .popover.access .access-detail-head .pe__name { height:auto; line-height:normal; }
+    .popover.access .access-detail-head .pe__back { align-self:center; }
     .popover.access .access-detail-head .pe__name { font-weight:var(--font-font-weight-bold); }
     .popover.access .access-detail-rules { border-top:0; margin-top:0; padding-top:0; }
     .popover.access .access-detail-rules .rule-options { display:grid; gap:2px; }
@@ -231,7 +232,7 @@
   const pop=$('popover');
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
-  function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;pop.style.top=(below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
+  function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;const previousTop=parseFloat(pop.style.top);pop.style.top=(accessDetail&&Number.isFinite(previousTop)?previousTop:below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
   function close(){if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
@@ -259,7 +260,7 @@
   function renderAccessDetail(key){
     const p=state[key];
     const head=create('div','pe__head access-detail-head');
-    const back=button('back back--size-4xl back--functional-button back--style-default back--icon-primary pe__back','',()=>{accessDetail=false;renderAccess(key);position();pop.querySelector('.access-group-row .arrow-button')?.focus()});
+    const back=button('back back--size-4xl back--functional-button back--style-default back--icon-primary pe__back','',()=>{accessDetail=false;renderAccess(key);position();pop.querySelector('.access-group-row')?.focus()});
     back.setAttribute('aria-label','Назад');back.append(create('span','back__icon'));head.append(back,create('span','pe__name pe__name--static','По типу учебной группы'));pop.append(head);
     const wrap=create('div','rules access-detail-rules');
     for(const kind of ['endless','finite']){
@@ -291,15 +292,17 @@
   }
   function renderAccess(key){
     let p=state[key];pop.replaceChildren();
-    if(prototypeVariant==='2'&&accessDetail){renderAccessDetail(key);const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);return;}
+    if(prototypeVariant!=='1'&&accessDetail){renderAccessDetail(key);const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);return;}
 
     const head=create('div','ui-menu__header');head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);const accessClose=button('close-button close-button--external ui-menu__external-close','',close);accessClose.setAttribute('aria-label','Закрыть');pop.append(accessClose);
     pop.append(selectedOption('Всегда',p.mode==='forever',()=>{p.mode='forever';updateLabels();update();close()}));
     const groupChoice=selectedOption('По типу учебной группы',p.mode==='group',()=>{p.mode='group';openRule=null;updateLabels();update();renderAccess(key);position()});
-    if(prototypeVariant==='2'){
-      const row=create('div','access-group-row');
-      const arrow=button('arrow-button pe__arrow','',()=>{p.mode='group';accessDetail=true;updateLabels();update();renderAccess(key);position();pop.querySelector('.pe__back')?.focus()});
-      arrow.setAttribute('aria-label','Настроить доступ по типу учебной группы');row.append(groupChoice,arrow);pop.append(row);return;
+    if(prototypeVariant!=='1'){
+      const row=button('ui-menu__item ui-menu__choice access-group-row'+(p.mode==='group'?' is-selected':''),'',()=>{p.mode='group';accessDetail=true;updateLabels();update();renderAccess(key);position();pop.querySelector('.pe__back')?.focus()});
+      const marker=create('span','ui-menu__radio-marker');marker.setAttribute('aria-hidden','true');
+      const trailing=create('span','item-trailing');const icon=create('span','ui-menu__choice-icon','\ue9ab');icon.setAttribute('aria-hidden','true');trailing.append(icon);
+      row.append(marker,create('span','ui-menu__choice-text','По типу учебной группы'),trailing);
+      row.setAttribute('aria-haspopup','true');pop.append(row);return;
     }
     pop.append(groupChoice);
     if(p.mode==='group'){
