@@ -214,6 +214,11 @@
     .prototype-layout > main { padding:12px; }
     .prototype-layout > main > section { padding:12px; margin:0 0 12px; }
     .prototype-layout > main > section:last-child { margin-bottom:0; }
+    /* Align the first material setting as a single text line. */
+    #materialSeparator { font-size:var(--font-font-size-font-size_m); line-height:20px; letter-spacing:-.0141em; }
+    section[aria-label="Материалы"] .row .control:has(#materialSeparator) { align-items:baseline; }
+    section[aria-label="Материалы"] .row .control:has(#materialSeparator) > .link.btn { display:inline-block; min-height:0; height:auto; line-height:20px; padding:0; }
+    .popover.ui-menu.access.access-direct-limit { padding-block:var(--offset-offset_s) var(--offset-offset_m); }
   </style>
 </head>
 <body>
@@ -261,13 +266,13 @@
     <div class="df-devices"><span class="df-device is-on" title="Ноутбук"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 5C1 3.34315 2.34315 2 4 2H12C13.6569 2 15 3.34315 15 5V12H1V5ZM4 3H12C13.1046 3 14 3.89543 14 5V11H2V5C2 3.89543 2.89543 3 4 3Z"/><path fill="currentColor" fill-rule="evenodd" d="M1 14.5C1 13.6716 1.67157 13 2.5 13H13.5C14.3284 13 15 13.6716 15 14.5C15 15.3284 14.3284 16 13.5 16H2.5C1.67157 16 1 15.3284 1 14.5ZM2.5 14H13.5C13.7761 14 14 14.2239 14 14.5C14 14.7761 13.7761 15 13.5 15H2.5C2.22386 15 2 14.7761 2 14.5C2 14.2239 2.22386 14 2.5 14Z"/></svg></span></div>
     <div class="df-size">1024x768&nbsp; ноутбук (4:3)</div>
     <div class="df-options" id="prototypeVariants" role="radiogroup" aria-label="Варианты макета">
-      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="7"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 7</span></button>
-      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="1"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 1</span></button>
-      <button type="button" class="df-radio is-on" role="radio" aria-checked="true" tabindex="0" data-variant="2"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 2</span></button>
-      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="3"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 3</span></button>
-      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="4"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 4</span></button>
-      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="5"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 5</span></button>
-      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="6"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 6</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="7"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 1</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="1"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 2</span></button>
+      <button type="button" class="df-radio is-on" role="radio" aria-checked="true" tabindex="0" data-variant="2"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 3</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="3"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 4</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="4"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 5</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="5"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 6</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="6"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 7</span></button>
     </div>
   </div>
 </aside>
@@ -295,7 +300,19 @@
   let accessRuleTrigger=null;
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
-  function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;const previousTop=parseFloat(pop.style.top);pop.style.top=(accessDetail&&Number.isFinite(previousTop)?previousTop:below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
+  function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;
+    if(prototypeVariant==='7'&&pop.classList.contains('access-direct-limit')){
+      const title=pop.querySelector('.ui-menu__title');
+      if(title){
+        const bounds=pop.getBoundingClientRect(),target=title.getBoundingClientRect();
+        const x=bounds.left+rect.left-target.left;
+        const y=bounds.top+textBaseline(anchor)-textBaseline(title);
+        pop.style.left=Math.max(8,Math.min(x,innerWidth-width-20))+'px';
+        pop.style.top=Math.max(8,Math.min(y,innerHeight-height-8))+'px';
+        return;
+      }
+    }
+    pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;const previousTop=parseFloat(pop.style.top);pop.style.top=(accessDetail&&Number.isFinite(previousTop)?previousTop:below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
   function close(){closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact','access-concept','access-concept-fixed','access-direct-limit');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
