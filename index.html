@@ -98,6 +98,20 @@
     .popover.ui-menu.access .rule-label { color:#8991A9; }
     .popover.ui-menu.access .rule-value .days { width:32px; color:var(--text-text-color); text-align:left; }
     .popover.ui-menu .close { background:transparent; }
+    /* Stable geometry in the access-check demo when the group or rules change. */
+    section[aria-label="Демонстрация расчёта доступа"] .fields { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    section[aria-label="Демонстрация расчёта доступа"] .field { min-width:0; }
+    section[aria-label="Демонстрация расчёта доступа"] .field input,
+    section[aria-label="Демонстрация расчёта доступа"] .field select { width:100%; min-width:0; }
+    section[aria-label="Демонстрация расчёта доступа"] .group-date.is-inactive { visibility:hidden; pointer-events:none; }
+    section[aria-label="Демонстрация расчёта доступа"] .result table { table-layout:fixed; }
+    section[aria-label="Демонстрация расчёта доступа"] .result th:nth-child(1) { width:26%; }
+    section[aria-label="Демонстрация расчёта доступа"] .result th:nth-child(2) { width:28%; }
+    section[aria-label="Демонстрация расчёта доступа"] .result th:nth-child(3) { width:46%; }
+    section[aria-label="Демонстрация расчёта доступа"] .result tbody td { height:64px; }
+    section[aria-label="Демонстрация расчёта доступа"] .result tbody small { min-height:16px; }
+    section[aria-label="Демонстрация расчёта доступа"] .result-note { min-height:32px; }
+    @media(max-width:700px) { section[aria-label="Демонстрация расчёта доступа"] .fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .section-item { white-space:normal; }
     @media(max-width:600px){ .row { grid-template-columns:1fr; gap:4px; } section[aria-label="Материалы"] .row { grid-template-columns:1fr; } .reminder .info { margin-left:auto; } }
   </style>
@@ -272,7 +286,7 @@
 
   const parse=v=>{const d=new Date(v+'T00:00:00Z');return v&&Number.isFinite(+d)?d:null};const add=(d,n)=>new Date(+d+86400000*n);const fmt=d=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(d).replace(' г.','');
   function calculate(p,kind,reg,to){if(p.mode==='forever')return {end:null,description:'Без ограничения срока'};let rule=p[kind];if(rule==='enroll')return {end:add(reg,p.enrollDays),description:p.enrollDays+' дн. после записи'};if(rule==='end')return {end:add(to,1),description:'До окончания периода обучения'};if(rule==='after')return {end:add(to,p.afterDays+1),description:p.afterDays+' полных дней после окончания обучения'};return {end:null,description:'Без ограничения срока'}}
-  function update(){const kind=$('group').value,finite=kind==='finite';document.querySelectorAll('.group-date').forEach(e=>e.classList.toggle('hidden',!finite));let reg=parse($('reg').value),from=parse($('from').value),to=parse($('to').value);$('from').max=$('to').value;$('to').min=$('from').value;$('reg').max=finite?$('to').value:'';const invalid=!reg||(finite&&(!from||!to||from>to||reg>to));const tbody=$('results');tbody.replaceChildren();for(const key of Object.keys(resources)){let tr=create('tr'),label=create('td','',resources[key].label),startCell=create('td'),endCell=create('td'),enabled=key==='material'||$(key+'Enabled').checked;tr.append(label,startCell,endCell);if(!enabled){startCell.textContent='—';endCell.textContent='Раздел отключён';endCell.className='disabled'}else if(invalid){startCell.textContent='—';endCell.textContent='—'}else{let start=key==='material'&&finite&&state.start==='date'&&from>reg?from:reg;let result=calculate(state[key],kind,reg,to);startCell.textContent=fmt(start);endCell.textContent=result.end?fmt(result.end):'Не ограничен';endCell.append(create('small','',result.description))}tbody.append(tr)}$('resultNote').textContent=invalid?'Укажите корректные даты: запись и начало обучения не позднее окончания.':'Дата прекращения — первый день, когда доступа уже нет.'}
+  function update(){const kind=$('group').value,finite=kind==='finite';document.querySelectorAll('.group-date').forEach(e=>{e.classList.toggle('is-inactive',!finite);e.querySelector('input').disabled=!finite;});let reg=parse($('reg').value),from=parse($('from').value),to=parse($('to').value);$('from').max=$('to').value;$('to').min=$('from').value;$('reg').max=finite?$('to').value:'';const invalid=!reg||(finite&&(!from||!to||from>to||reg>to));const tbody=$('results');tbody.replaceChildren();for(const key of Object.keys(resources)){let tr=create('tr'),label=create('td','',resources[key].label),startCell=create('td'),endCell=create('td'),enabled=key==='material'||$(key+'Enabled').checked;tr.append(label,startCell,endCell);if(!enabled){startCell.textContent='—';endCell.textContent='Раздел отключён';endCell.className='disabled';endCell.append(create('small','', ' '))}else if(invalid){startCell.textContent='—';endCell.textContent='—';endCell.append(create('small','', ' '))}else{let start=key==='material'&&finite&&state.start==='date'&&from>reg?from:reg;let result=calculate(state[key],kind,reg,to);startCell.textContent=fmt(start);endCell.textContent=result.end?fmt(result.end):'Не ограничен';endCell.append(create('small','',result.description))}tbody.append(tr)}$('resultNote').textContent=invalid?'Укажите корректные даты: запись и начало обучения не позднее окончания.':'Дата прекращения — первый день, когда доступа уже нет.'}
   for(const id of ['group','reg','from','to'])$(id).addEventListener('input',update);updateLabels();update();
   if(DEBUG_PIN_MATERIAL_ACCESS)open($('materialAccess'),()=>renderAccess('material'),true);
 </script>
