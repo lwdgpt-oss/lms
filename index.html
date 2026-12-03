@@ -60,19 +60,51 @@
     .section-item label.checkbox > input.checkbox__input { position:absolute; width:1px; height:1px; flex-basis:auto; border:0; }
     label.checkbox > .checkbox__box { display:block; flex:none; background:var(--cb-bg); border:0; }
     @media(max-width:560px){main{padding:var(--offset-offset_m)}section{padding:var(--offset-offset_l)}}
+
+    /* LMS layout — precise visual values from the supplied reference */
+    body { background:var(--lms-canvas, #f8f8f8); }
+    main { max-width:1100px; }
+    section { background:#fff; border:0; box-shadow:none; border-radius:var(--border-radius-border-radius_s); }
+    .row { grid-template-columns:300px minmax(0,1fr); align-items:center; }
+    .row > span:first-child { color:#8991a9; }
+    .row .control { justify-content:flex-start; }
+    .separator { color:var(--text-text-color); margin:0 2px; }
+    .link.btn { text-decoration:none; }
+    .link.btn:hover { text-decoration:underline; }
+    .feedback-settings { padding-top:var(--offset-offset_l); margin-top:var(--offset-offset_l); }
+    .feedback-settings .row { margin-bottom:var(--offset-offset_s); }
+    .feedback-settings .row .control { justify-content:flex-start; }
+    .reminder { margin-top:var(--offset-offset_l); width:100%; display:flex; align-items:center; flex-wrap:wrap; }
+    .reminder .info { margin-left:auto; }
+    .info.saby-icon24 { border:0; border-radius:0; width:24px; height:24px; font-size:24px; color:#8991a9; }
+    .popover.ui-menu { max-width:min(390px,calc(100vw - 20px)); }
+    .popover.ui-menu .ui-menu__item.ui-menu__choice { display:flex; align-items:center; width:100%; border:0; background:transparent; color:var(--text-text-color); padding:0 var(--offset-offset_m); min-height:var(--components-popup-menu-item_height_menu); border-radius:var(--components-popup-menu-item_border-radius); cursor:pointer; font:inherit; }
+    .popover.ui-menu .ui-menu__choice:hover { background:var(--components-dropdownpopup-item_hover_background-color_menu); }
+    .popover.ui-menu .ui-menu__radio-marker { display:grid; flex:none; margin-right:var(--offset-offset_xs); }
+    .popover.ui-menu .ui-menu__radio-marker::before { content:""; width:6px; height:6px; border-radius:50%; background:transparent; }
+    .popover.ui-menu .is-selected .ui-menu__radio-marker::before { background:var(--extra-marker_color); }
+    .popover.ui-menu .ui-menu__choice-text { white-space:normal; }
+    .popover.ui-menu .ui-menu__header { padding:var(--offset-offset_s) var(--offset-offset_m); }
+    .popover.ui-menu .ui-menu__title { text-transform:uppercase; font-weight:500; color:var(--text-label_text-color); }
+    .popover.ui-menu .rule-options { background:var(--background-unaccented_background-color,#f8f8f8); border-radius:var(--border-radius-border-radius_s); }
+    .popover.ui-menu .close { background:transparent; }
+    .section-item { white-space:normal; }
+    @media(max-width:600px){ .row { grid-template-columns:1fr; gap:4px; } .feedback-settings .row { grid-template-columns:125px minmax(0,1fr); } .reminder .info { margin-left:auto; } }
   </style>
 </head>
 <body>
 <main>
   <section aria-label="Материалы">
     <h2>Материалы</h2>
-    <div class="row"><span>доступны ученикам</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="start">с момента регистрации</button><span id="materialSeparator" class="separator">· срок —</span><button class="link btn btn--link btn--style-link btn--size-m" id="materialAccess" aria-label="Срок доступа к материалам">по типу группы</button></div></div>
+    <div class="row"><span>доступны ученикам</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="start">с момента регистрации</button><span id="materialSeparator" class="separator">срок —</span><button class="link btn btn--link btn--style-link btn--size-m" id="materialAccess" aria-label="Срок доступа к материалам">по типу группы</button></div></div>
     <div class="row"><span>открываются</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="opening">сразу</button><button class="link hidden" id="advance">после отправки на проверку</button></div></div>
     <div class="row"><span>отображаются по умолчанию</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="display">в режиме списка</button></div></div>
     <div class="row hidden" id="unavailableRow"><span>недоступные</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="unavailable">отображать серым</button></div></div>
-    <hr class="line">
-    <div class="row"><span>Комментарии и оценки <span class="info" title="Доступны ли комментарии и оценки под материалами курса">i</span></span><button class="link btn btn--link btn--style-link btn--size-m" id="comments">на всех материалах</button></div>
-    <label class="checkbox checkbox--outlined reminder"><input type="checkbox" class="checkbox__input" id="reminder"><span class="checkbox__box" aria-hidden="true"></span>Напоминание об обучении, если ученик не был на курсе <span id="reminderPeriod" class="hidden">более <input type="number" class="days" min="1" value="3" aria-label="Дней без посещения"> дней</span><span class="info" title="Напоминание ученику вернуться к обучению">i</span></label>
+    <div class="feedback-settings">
+      <div class="row"><span>оценки</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="ratings">разрешены</button></div></div>
+      <div class="row"><span>комментарии</span><div class="control"><button class="link btn btn--link btn--style-link btn--size-m" id="comments">разрешены</button></div></div>
+    </div>
+    <label class="checkbox checkbox--outlined reminder"><input type="checkbox" class="checkbox__input" id="reminder"><span class="checkbox__box" aria-hidden="true"></span>Напоминание об обучении, если ученик не был на курсе <span id="reminderPeriod" class="hidden">более <input type="number" class="days" min="1" value="3" aria-label="Дней без посещения"> дней</span><span class="info saby-icon24" title="Напоминание ученику вернуться к обучению" aria-label="Информация">&#xe68b;</span></label>
   </section>
 
   <section aria-label="Разделы курса">
@@ -80,8 +112,8 @@
     <div class="sections">
       <label class="checkbox checkbox--outlined section-item"><input type="checkbox" class="checkbox__input" checked><span class="checkbox__box" aria-hidden="true"></span>Содержание</label>
       <label class="checkbox checkbox--outlined section-item"><input type="checkbox" class="checkbox__input" checked><span class="checkbox__box" aria-hidden="true"></span>Задания</label>
-      <div class="section-item"><label class="checkbox checkbox--outlined"><input type="checkbox" class="checkbox__input" checked id="channelEnabled"><span class="checkbox__box" aria-hidden="true"></span>Канал</label><span id="channelAccessWrap">доступен <button class="link btn btn--link btn--style-link btn--size-m" id="channelAccess" aria-label="Срок доступа к каналу">всегда</button></span></div>
-      <div class="section-item"><label class="checkbox checkbox--outlined"><input type="checkbox" class="checkbox__input" checked id="chatEnabled"><span class="checkbox__box" aria-hidden="true"></span>Чат</label><span id="chatAccessWrap">доступен <button class="link btn btn--link btn--style-link btn--size-m" id="chatAccess" aria-label="Срок доступа к чату">всегда</button></span></div>
+      <div class="section-item"><label class="checkbox checkbox--outlined"><input type="checkbox" class="checkbox__input" checked id="channelEnabled"><span class="checkbox__box" aria-hidden="true"></span>Групповой чат</label><span id="channelAccessWrap">доступен <button class="link btn btn--link btn--style-link btn--size-m" id="channelAccess" aria-label="Срок доступа к групповому чату">всегда</button></span></div>
+      <div class="section-item"><label class="checkbox checkbox--outlined"><input type="checkbox" class="checkbox__input" checked id="chatEnabled"><span class="checkbox__box" aria-hidden="true"></span>Чат с преподавателем</label><span id="chatAccessWrap">доступен <button class="link btn btn--link btn--style-link btn--size-m" id="chatAccess" aria-label="Срок доступа к чату с преподавателем">всегда</button></span></div>
     </div>
   </section>
 
@@ -105,7 +137,7 @@
   const $=id=>document.getElementById(id);
   const policy=(mode,enrollDays)=>({mode,endless:'enroll',finite:'after',enrollDays,afterDays:7});
   const state={start:'reg',material:policy('group',100),channel:policy('forever',30),chat:policy('forever',30)};
-  const resources={material:{label:'Материалы',title:'Доступ к материалам'},channel:{label:'Канал',title:'Доступ к каналу'},chat:{label:'Чат',title:'Доступ к чату'}};
+  const resources={material:{label:'Материалы',title:'Доступ к материалам'},channel:{label:'Групповой чат',title:'Доступ к групповому чату'},chat:{label:'Чат с преподавателем',title:'Доступ к чату с преподавателем'}};
   const rules={endless:[['forever','навсегда'],['enroll','N дней после записи']],finite:[['forever','навсегда'],['end','до окончания периода обучения'],['after','N дней после окончания периода обучения']]};
   let anchor=null,openRule=null;
   const pop=$('popover');
@@ -114,13 +146,21 @@
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;pop.style.top=(below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
   function close(){if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
-  function selectedOption(text,active,fn){return button('option ui-menu__item'+(active?' active':''),text,fn)}
-  function updateLabels(){for(const key of Object.keys(resources)){let p=state[key],b=$(key+'Access');b.textContent=p.mode==='group'?'по типу группы':key==='material'?'навсегда':'всегда';b.title=p.mode==='group'?'Бессрочные: '+ruleText(p,'endless')+'; с периодом: '+ruleText(p,'finite'):''}$('materialSeparator').textContent=state.material.mode==='group'?'· срок —':'и'}
+  function selectedOption(text,active,fn){
+    const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
+    const radio=create('input','ui-menu__radio');radio.type='radio';radio.checked=active;
+    const marker=create('span','ui-menu__radio-marker');marker.setAttribute('aria-hidden','true');
+    const caption=create('span','ui-menu__choice-text',text);
+    item.append(radio,marker,caption);item.tabIndex=0;
+    item.addEventListener('click',()=>fn());item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}});
+    return item;
+  }
+  function updateLabels(){for(const key of Object.keys(resources)){let p=state[key],b=$(key+'Access');b.textContent=p.mode==='group'?'по типу группы':key==='material'?'навсегда':'всегда';b.title=p.mode==='group'?'Бессрочные: '+ruleText(p,'endless')+'; с периодом: '+ruleText(p,'finite'):''}$('materialSeparator').textContent=state.material.mode==='group'?'срок —':'и'}
   function ruleText(p,kind){const value=p[kind];return rules[kind].find(x=>x[0]===value)[1].replace('N',String(value==='after'?p.afterDays:p.enrollDays))}
 
   function renderAccess(key){
     let p=state[key];pop.replaceChildren();
-    const head=create('div','popover-head');head.append(create('div','popover-title',resources[key].title),button('close','×',close));pop.append(head);
+    const head=create('div','ui-menu__header');head.append(create('div','ui-menu__title',resources[key].title),button('close','×',close));pop.append(head);
     pop.append(selectedOption('Всегда',p.mode==='forever',()=>{p.mode='forever';updateLabels();update();close()}));
     pop.append(selectedOption('По типу учебной группы',p.mode==='group',()=>{p.mode='group';openRule=null;updateLabels();update();renderAccess(key);position()}));
     if(p.mode==='group'){
@@ -140,7 +180,7 @@
   function bindSimple(id,items,onChange){const b=$(id);let selected=0;b.textContent=items[0];b.setAttribute('aria-haspopup','true');b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>open(b,()=>{items.forEach((item,i)=>pop.append(selectedOption(item,i===selected,()=>{selected=i;b.textContent=item;onChange?.(i);close();update()})))}))}
   bindSimple('start',['с момента регистрации','с даты начала обучения'],i=>state.start=i===0?'reg':'date');
   bindSimple('opening',['сразу','последовательно по материалам','последовательно по разделам'],i=>{$('advance').classList.toggle('hidden',i===0);$('unavailableRow').classList.toggle('hidden',i===0)});
-  bindSimple('advance',['после отправки на проверку','после приёмки задания']);bindSimple('display',['в режиме списка','в режиме ленты','в режиме таблицы']);bindSimple('unavailable',['отображать серым','скрывать']);bindSimple('comments',['на всех материалах','запрещены']);
+  bindSimple('advance',['после отправки на проверку','после приёмки задания']);bindSimple('display',['в режиме списка','в режиме ленты','в режиме таблицы']);bindSimple('unavailable',['отображать серым','скрывать']);bindSimple('ratings',['разрешены','запрещены']);bindSimple('comments',['разрешены','запрещены']);
   $('reminder').addEventListener('change',()=>{$('reminderPeriod').classList.toggle('hidden',!$('reminder').checked)});
   for(const key of ['channel','chat'])$(key+'Enabled').addEventListener('change',()=>{$(key+'AccessWrap').classList.toggle('hidden',!$(key+'Enabled').checked);if(anchor===$(key+'Access'))close();update()});
   document.addEventListener('click',e=>{const path=e.composedPath();if(anchor&&!path.includes(pop)&&!path.includes(anchor))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&anchor){const b=anchor;close();b.focus()}});window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
