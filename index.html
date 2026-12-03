@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/menu/menu.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/input/input.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/demo-frame/demo-frame.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/property-editor/property-editor.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/arrow-button/arrow-button.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/back/back.css">
   <style>
     :root{color-scheme:light;--text:#171717;--link:#244684;--accent:#df8124;--line:#e7e7e7;--muted:#757575;--hover:#f1f3f5}
     *{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:var(--text);font:14px Arial,sans-serif}main{max-width:1010px;margin:0 auto;padding:14px}section{background:#fff;border-radius:10px;padding:14px 13px 16px;margin-bottom:12px}
@@ -144,6 +147,17 @@
     .prototype-system .df-radio { width:100%; min-height:24px; }
     .prototype-system .df-radio__text { font-size:14px; }
     @media(max-width:700px) { .prototype-layout { grid-template-columns:minmax(0,1fr); padding-right:0; gap:0; } .prototype-system.df-panel { position:relative; width:auto; height:auto; max-height:none; margin:0 8px 8px; } }
+    .popover.access .access-group-row { display:flex; align-items:center; gap:4px; padding-right:var(--offset-offset_s); }
+    .popover.access .access-group-row > .ui-menu__choice { flex:1; min-width:0; }
+    .popover.access .access-group-row > .arrow-button { flex:none; }
+    .popover.access .access-detail-head { padding-left:0; height:44px; margin-bottom:var(--offset-offset_xs); }
+    .popover.access .access-detail-head .pe__name { font-weight:var(--font-font-weight-bold); }
+    .popover.access .access-detail-rules { border-top:0; margin-top:0; padding-top:0; }
+    .popover.access .access-detail-rules .rule-options { display:grid; gap:2px; }
+    .popover.access .access-detail-rules .ui-menu__choice { padding-left:0; }
+    .popover.access .access-detail-rules .rule-option-timed { display:flex; align-items:center; gap:4px; }
+    .popover.access .access-detail-rules .rule-option-timed .ui-menu__choice-text { display:flex; align-items:baseline; gap:5px; white-space:normal; }
+    .popover.access .access-detail-rules .days { width:32px; color:var(--text-text-color); text-align:left; flex:none; }
   </style>
 </head>
 <body>
@@ -213,12 +227,12 @@
   const state={start:'reg',material:policy('group',100),channel:policy('forever',30),chat:policy('forever',30)};
   const resources={material:{label:'Материалы',title:'Доступ к материалам'},channel:{label:'Групповой чат',title:'Доступ к групповому чату'},chat:{label:'Чат с преподавателем',title:'Доступ к чату с преподавателем'}};
   const rules={endless:[['forever','навсегда'],['enroll','N дней после записи']],finite:[['forever','навсегда'],['end','до окончания периода обучения'],['after','N дней после окончания периода обучения']]};
-  let anchor=null,openRule=null;
+  let anchor=null,openRule=null,accessDetail=false,prototypeVariant='1';
   const pop=$('popover');
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;pop.style.top=(below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
-  function close(){if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;pop.classList.remove('open');pop.replaceChildren()}
+  function close(){if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
     const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
@@ -232,11 +246,62 @@
   function updateLabels(){for(const key of Object.keys(resources)){let p=state[key],b=$(key+'Access');b.textContent=p.mode==='group'?'по типу группы':key==='material'?'навсегда':'всегда';b.title=p.mode==='group'?'Бессрочные: '+ruleText(p,'endless')+'; с периодом: '+ruleText(p,'finite'):''}$('materialSeparator').textContent=state.material.mode==='group'?'срок':'и'}
   function ruleText(p,kind){const value=p[kind];return rules[kind].find(x=>x[0]===value)[1].replace('N',String(value==='after'?p.afterDays:p.enrollDays))}
 
+  function ruleNumber(key,kind,value){
+    const p=state[key],field=value==='enroll'?'enrollDays':'afterDays';
+    const days=create('input','days');days.type='number';days.min='1';days.max='36500';days.step='1';days.value=p[field];
+    days.setAttribute('aria-label',resources[key].label+': количество дней, '+(kind==='endless'?'бессрочная группа':'группа с периодом'));
+    days.addEventListener('click',e=>e.stopPropagation());
+    days.addEventListener('keydown',e=>e.stopPropagation());
+    days.addEventListener('input',()=>{if(days.validity.valid&&days.value!==''){p[field]=Number(days.value);updateLabels();update()}});
+    days.addEventListener('blur',()=>days.value=p[field]);
+    return days;
+  }
+  function renderAccessDetail(key){
+    const p=state[key];
+    const head=create('div','pe__head access-detail-head');
+    const back=button('back back--size-4xl back--functional-button back--style-default back--icon-primary pe__back','',()=>{accessDetail=false;renderAccess(key);position();pop.querySelector('.access-group-row .arrow-button')?.focus()});
+    back.setAttribute('aria-label','Назад');back.append(create('span','back__icon'));head.append(back,create('span','pe__name pe__name--static','По типу учебной группы'));pop.append(head);
+    const wrap=create('div','rules access-detail-rules');
+    for(const kind of ['endless','finite']){
+      const block=create('div','rule-block');block.append(create('div','rule-label',kind==='endless'?'В бессрочных группах':'В группах с периодом обучения'));
+      const list=create('div','rule-options');list.setAttribute('role','group');
+      for(const [value,label] of rules[kind]){
+        const timed=value==='enroll'||value==='after';
+        const choose=()=>{p[kind]=value;updateLabels();update();renderAccess(key);position()};
+        const item=selectedOption(timed?label.replace('N ',''):label,p[kind]===value,choose);
+        if(timed){
+          item.classList.add('rule-option-timed');
+          const caption=item.querySelector('.ui-menu__choice-text');
+          const days=ruleNumber(key,kind,value);
+          // Keep the numeric field outside the radio label so editing does not trigger a selection or rerender.
+          const row=create('div','rule-option-timed');
+          item.style.flex='1';caption.textContent=label.replace('N ','');
+          const marker=item.querySelector('.ui-menu__radio-marker');
+          // Split the choice into marker and text around the actual input, keeping its baseline aligned.
+          item.removeChild(caption);item.style.flex='none';item.style.width='auto';
+          item.setAttribute('aria-label',label.replace('N',String(days.value)));
+          const textButton=button('link',label.replace('N ',''),choose);
+          textButton.style.color='var(--text-text-color)';textButton.style.textDecoration='none';textButton.style.textAlign='left';
+          row.append(item,days,textButton);list.append(row);
+        }else list.append(item);
+      }
+      block.append(list);wrap.append(block);
+    }
+    pop.append(wrap);
+  }
   function renderAccess(key){
     let p=state[key];pop.replaceChildren();
+    if(prototypeVariant==='2'&&accessDetail){renderAccessDetail(key);const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);return;}
+
     const head=create('div','ui-menu__header');head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);const accessClose=button('close-button close-button--external ui-menu__external-close','',close);accessClose.setAttribute('aria-label','Закрыть');pop.append(accessClose);
     pop.append(selectedOption('Всегда',p.mode==='forever',()=>{p.mode='forever';updateLabels();update();close()}));
-    pop.append(selectedOption('По типу учебной группы',p.mode==='group',()=>{p.mode='group';openRule=null;updateLabels();update();renderAccess(key);position()}));
+    const groupChoice=selectedOption('По типу учебной группы',p.mode==='group',()=>{p.mode='group';openRule=null;updateLabels();update();renderAccess(key);position()});
+    if(prototypeVariant==='2'){
+      const row=create('div','access-group-row');
+      const arrow=button('arrow-button pe__arrow','',()=>{p.mode='group';accessDetail=true;updateLabels();update();renderAccess(key);position();pop.querySelector('.pe__back')?.focus()});
+      arrow.setAttribute('aria-label','Настроить доступ по типу учебной группы');row.append(groupChoice,arrow);pop.append(row);return;
+    }
+    pop.append(groupChoice);
     if(p.mode==='group'){
       const wrap=create('div','rules');
       for(const kind of ['endless','finite']){
@@ -324,7 +389,7 @@
   window.addEventListener('scroll',()=>{for(const [trigger,menu] of standardMenus)if(!menu.hidden)positionStandardMenu(trigger,menu)},true);
   $('reminder').addEventListener('change',()=>{$('reminderPeriod').classList.toggle('hidden',!$('reminder').checked)});
   for(const key of ['channel','chat'])$(key+'Enabled').addEventListener('change',()=>{$(key+'AccessWrap').classList.toggle('hidden',!$(key+'Enabled').checked);if(anchor===$(key+'Access'))close();update()});
-  document.addEventListener('click',e=>{const path=e.composedPath();if(anchor&&!path.includes(pop)&&!path.includes(anchor))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&anchor){const b=anchor;close();b.focus()}});window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
+  document.addEventListener('click',e=>{const path=e.composedPath();if(anchor&&!path.includes(pop)&&!path.includes(anchor)&&!path.includes($('prototypeVariants')))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&anchor){const b=anchor;close();b.focus()}});window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
 
   const parse=v=>{const d=new Date(v+'T00:00:00Z');return v&&Number.isFinite(+d)?d:null};const add=(d,n)=>new Date(+d+86400000*n);const fmt=d=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(d).replace(' г.','');
   function calculate(p,kind,reg,to){if(p.mode==='forever')return {end:null,description:'Без ограничения срока'};let rule=p[kind];if(rule==='enroll')return {end:add(reg,p.enrollDays),description:p.enrollDays+' дн. после записи'};if(rule==='end')return {end:add(to,1),description:'До окончания периода обучения'};if(rule==='after')return {end:add(to,p.afterDays+1),description:p.afterDays+' полных дней после окончания обучения'};return {end:null,description:'Без ограничения срока'}}
@@ -340,7 +405,10 @@
       button.tabIndex=on?0:-1;
       if(on&&focus)button.focus();
     }
-    document.querySelector('.prototype-layout').dataset.variant=String(value);
+    prototypeVariant=String(value);
+    document.querySelector('.prototype-layout').dataset.variant=prototypeVariant;
+    if(anchor){const key=Object.keys(resources).find(k=>$(k+'Access')===anchor);if(key){accessDetail=false;openRule=null;renderAccess(key);position();return;}}
+    open($('materialAccess'),()=>renderAccess('material'),true);
   }
   variantButtons.forEach((button,index)=>{
     button.addEventListener('click',()=>selectPrototypeVariant(button.dataset.variant));
@@ -350,7 +418,7 @@
       if(e.key==='Home'||e.key==='End'){e.preventDefault();selectPrototypeVariant(variantButtons[e.key==='Home'?0:variantButtons.length-1].dataset.variant,true)}
     });
   });
-  selectPrototypeVariant(2);
+  selectPrototypeVariant(1);
 </script>
 </body>
 </html>
