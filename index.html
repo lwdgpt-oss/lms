@@ -195,6 +195,18 @@
     .access-concept .concept-direct-rule { border-top:0; padding-top:0; }
     .popover.ui-menu.access.access-concept.access-concept-fixed { width:300px; max-width:calc(100vw - 32px); }
     .access-concept .concept-summary { color:var(--text-label_text-color); font-size:var(--font-font-size-font-size_s); }
+    .course-sections { display:grid; grid-template-columns:max-content minmax(0,1fr); column-gap:12px; }
+    .course-sections .section-settings-row { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:baseline; min-height:var(--inline_height-inline_height_xl); }
+    .course-sections h2 { margin:0; font-size:var(--font-font-size-font-size_m); font-weight:var(--font-font-weight-bold); }
+    .course-sections .section-settings-label { color:var(--text-label_text-color); }
+    .course-sections .chat-access-list { display:grid; gap:0; }
+    .course-sections .chat-access-list .control { min-height:var(--inline_height-inline_height_xl); align-items:baseline; gap:var(--offset-offset_xs); }
+    .course-sections .welcome-preview { background:var(--background-unaccented_background-color); border-radius:var(--border-radius-border-radius_s); padding:var(--offset-offset_s); color:var(--text-label_text-color); line-height:1.45; }
+    .course-sections .welcome-preview strong { color:var(--text-text-color); font-weight:var(--font-font-weight-bold); }
+    .course-sections #sectionsTrigger { justify-content:flex-start; white-space:normal; text-align:left; }
+    #sectionsMenu .ui-menu__item { display:flex; align-items:center; position:relative; }
+    #sectionsMenu .checkbox__box { align-self:center; margin-bottom:0; visibility:visible; }
+    @media(max-width:600px){ .course-sections { grid-template-columns:minmax(0,1fr); } .course-sections .section-settings-row { grid-template-columns:minmax(0,1fr); gap:4px; } }
   </style>
 </head>
 <body>
@@ -213,14 +225,13 @@
     <label class="checkbox checkbox--outlined reminder"><input type="checkbox" class="checkbox__input" id="reminder"><span class="checkbox__box" aria-hidden="true"></span><span class="checkbox__caption">Напоминание об обучении, если ученик не был на курсе <span id="reminderPeriod" class="hidden">более <input type="number" class="days" min="1" value="3" aria-label="Дней без посещения"> дней</span></span><span class="info saby-icon24" title="Напоминание ученику вернуться к обучению" aria-label="Информация">&#xe68b;</span></label>
   </section>
 
-  <section aria-label="Разделы курса">
-    <h2>Разделы</h2>
-    <div class="sections">
-      <label class="checkbox checkbox--outlined section-item"><input type="checkbox" class="checkbox__input" checked><span class="checkbox__box" aria-hidden="true"></span>Содержание</label>
-      <label class="checkbox checkbox--outlined section-item"><input type="checkbox" class="checkbox__input" checked><span class="checkbox__box" aria-hidden="true"></span>Задания</label>
-      <div class="section-item"><label class="checkbox checkbox--outlined"><input type="checkbox" class="checkbox__input" checked id="channelEnabled"><span class="checkbox__box" aria-hidden="true"></span>Групповой чат</label><span id="channelAccessWrap">доступен <button class="link btn btn--link btn--style-link btn--size-m" id="channelAccess" aria-label="Срок доступа к групповому чату">всегда</button></span></div>
-      <div class="section-item"><label class="checkbox checkbox--outlined"><input type="checkbox" class="checkbox__input" checked id="chatEnabled"><span class="checkbox__box" aria-hidden="true"></span>Чат с преподавателем</label><span id="chatAccessWrap">доступен <button class="link btn btn--link btn--style-link btn--size-m" id="chatAccess" aria-label="Срок доступа к чату с преподавателем">всегда</button></span></div>
-    </div>
+  <section aria-label="Разделы курса" class="course-sections">
+    <div class="section-settings-row"><h2>Разделы</h2><button class="link btn btn--link btn--style-link btn--size-m" id="sectionsTrigger">Содержание, задания, групповой чат, чат с преподавателем</button></div>
+    <div class="section-settings-row" id="chatAvailability"><span class="section-settings-label">доступность чатов</span><div class="chat-access-list">
+      <div class="control" id="channelAccessWrap"><span>групповой</span><button class="link btn btn--link btn--style-link btn--size-m" id="channelAccess" aria-label="Срок доступа к групповому чату">всегда</button></div>
+      <div class="control" id="chatAccessWrap"><span>с преподавателем</span><button class="link btn btn--link btn--style-link btn--size-m" id="chatAccess" aria-label="Срок доступа к чату с преподавателем">всегда</button></div>
+    </div></div>
+    <div class="section-settings-row"><span class="section-settings-label">приветствие</span><div class="welcome-preview"><strong>Добро пожаловать на курс!</strong><div>{{Имя}}, рады видеть вас среди участников обучения.</div><div>…</div></div></div>
   </section>
 
   <section aria-label="Демонстрация расчёта доступа">
@@ -546,6 +557,31 @@
       if(!wasOpen){menu.hidden=false;trigger.setAttribute('aria-expanded','true');positionStandardMenu(trigger,menu)}
     });
   }
+  const sectionsTrigger=$('sectionsTrigger'),sectionsMenu=create('div','ui-menu saby-standard-menu');
+  sectionsMenu.id='sectionsMenu';sectionsMenu.hidden=true;sectionsMenu.setAttribute('role','group');sectionsMenu.setAttribute('aria-label','Разделы');
+  const sectionsHead=create('div','ui-menu__header');sectionsHead.append(create('div','ui-menu__title','Разделы'));sectionsMenu.append(sectionsHead);
+  const sectionList=create('ul','ui-menu__list');
+  const sectionItems=[['contentEnabled','Содержание'],['tasksEnabled','Задания'],['channelEnabled','Групповой чат'],['chatEnabled','Чат с преподавателем']];
+  for(const [id,title] of sectionItems){
+    const li=create('li'),label=create('label','ui-menu__item ui-menu__choice checkbox checkbox--outlined');
+    const input=create('input','checkbox__input');input.type='checkbox';input.id=id;input.checked=true;
+    const box=create('span','checkbox__box');box.setAttribute('aria-hidden','true');
+    label.append(input,box,create('span','checkbox__caption',title));li.append(label);sectionList.append(li);
+    input.addEventListener('change',updateSections);
+  }
+  sectionsMenu.append(sectionList);
+  const sectionsClose=button('close-button close-button--external ui-menu__external-close','',()=>{closeStandardMenus();sectionsTrigger.focus()});sectionsClose.setAttribute('aria-label','Закрыть');sectionsMenu.append(sectionsClose);
+  document.body.append(sectionsMenu);standardMenus.set(sectionsTrigger,sectionsMenu);
+  sectionsTrigger.setAttribute('aria-haspopup','true');sectionsTrigger.setAttribute('aria-expanded','false');
+  sectionsTrigger.addEventListener('click',()=>{const wasOpen=!sectionsMenu.hidden;close();closeStartMenu();closeStandardMenus();if(!wasOpen){sectionsMenu.hidden=false;sectionsTrigger.setAttribute('aria-expanded','true');positionStandardMenu(sectionsTrigger,sectionsMenu)}});
+  function updateSections(){
+    const names=sectionItems.filter(([id])=>$(id).checked).map(([,name])=>name.toLowerCase());
+    sectionsTrigger.textContent=names.length?names[0][0].toUpperCase()+names[0].slice(1)+(names.length>1?', '+names.slice(1).join(', '):''):'Не выбраны';
+    for(const key of ['channel','chat'])$(key+'AccessWrap').classList.toggle('hidden',!$(key+'Enabled').checked);
+    $('chatAvailability').classList.toggle('hidden',!$('channelEnabled').checked&&!$('chatEnabled').checked);
+    if(anchor&&['channel','chat'].some(key=>anchor===$(key+'Access')&&!$(key+'Enabled').checked))close();
+    update();
+  }
   bindSabyRadio('opening',['сразу','последовательно по материалам','последовательно по разделам'],i=>{$('advance').classList.toggle('hidden',i===0);$('unavailableRow').classList.toggle('hidden',i===0)});
   bindSabyRadio('display',['в режиме списка','в режиме ленты','в режиме таблицы']);
   bindSabyRadio('ratings',['разрешены','запрещены']);
@@ -557,7 +593,7 @@
   window.addEventListener('resize',()=>{for(const [trigger,menu] of standardMenus)if(!menu.hidden)positionStandardMenu(trigger,menu)});
   window.addEventListener('scroll',()=>{for(const [trigger,menu] of standardMenus)if(!menu.hidden)positionStandardMenu(trigger,menu)},true);
   $('reminder').addEventListener('change',()=>{$('reminderPeriod').classList.toggle('hidden',!$('reminder').checked)});
-  for(const key of ['channel','chat'])$(key+'Enabled').addEventListener('change',()=>{$(key+'AccessWrap').classList.toggle('hidden',!$(key+'Enabled').checked);if(anchor===$(key+'Access'))close();update()});
+
   document.addEventListener('click',e=>{const path=e.composedPath();if(accessRuleTrigger&&!path.includes(accessRuleMenu)&&!path.includes(accessRuleTrigger))closeAccessRuleMenu();if(anchor&&!path.includes(pop)&&!path.includes(anchor)&&!path.includes(accessRuleMenu)&&!path.includes($('prototypeVariants')))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&accessRuleTrigger){const b=accessRuleTrigger;closeAccessRuleMenu();b.focus();return;}if(e.key==='Escape'&&anchor){const b=anchor;close();b.focus()}});window.addEventListener('resize',()=>{position();positionAccessRuleMenu()});window.addEventListener('scroll',()=>{position();positionAccessRuleMenu()},true);
 
   const parse=v=>{const d=new Date(v+'T00:00:00Z');return v&&Number.isFinite(+d)?d:null};const add=(d,n)=>new Date(+d+86400000*n);const fmt=d=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(d).replace(' г.','');
