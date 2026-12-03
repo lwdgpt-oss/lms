@@ -247,6 +247,7 @@
       <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="3"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 3</span></button>
       <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="4"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 4</span></button>
       <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="5"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 5</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="6"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 6</span></button>
     </div>
   </div>
 </aside>
@@ -404,18 +405,28 @@
         item.append(input,create('span','tumbler__caption',label));mode.append(item);
       }
       body.append(mode);
-    }else{
+    }else if(variant==='5'){
       const label=create('label','switch switch--size-m'),toggle=create('input','switch__input');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.checked=p.mode==='group';toggle.dataset.conceptFocus='mode-switch';
       toggle.addEventListener('change',()=>{p.mode=toggle.checked?'group':'forever';refresh('mode-switch')});
       label.append(toggle,create('span','switch__button'),create('span','switch__caption','Ограничен по типу группы'));body.append(label);
     }
-    if(p.mode==='forever')return;
+    if(p.mode==='forever'&&variant!=='6'){body.append(create('div','concept-summary','Доступ без ограничения срока для всех групп.'));return;}
     for(const kind of ['endless','finite']){
       const isEndless=kind==='endless',groupLabel=isEndless?'Бессрочные группы':'Группы с периодом обучения';
       const block=create('div','concept-rule'+(variant==='5'?' concept-direct-rule':''));
       const label=create('div','concept-label',groupLabel),controls=create('div','concept-controls');
-      const value=p[kind];
-      if(variant==='5'){
+      const value=variant==='6'&&p.mode==='forever'?'forever':p[kind];
+      if(variant==='6'){
+        const top=create('div','concept-rule-top'),checkLabel=create('label','switch switch--size-m'),unlimited=create('input','switch__input');
+        unlimited.type='checkbox';unlimited.setAttribute('role','switch');unlimited.checked=value==='forever';unlimited.dataset.conceptFocus='unlimited-'+kind;
+        unlimited.setAttribute('aria-label',groupLabel+': без ограничений');
+        unlimited.addEventListener('change',()=>{
+          if(p.mode==='forever'){p.endless='forever';p.finite='forever';}
+          p[kind]=unlimited.checked?'forever':isEndless?'enroll':'after';
+          p.mode=p.endless==='forever'&&p.finite==='forever'?'forever':'group';refresh('unlimited-'+kind);
+        });
+        checkLabel.append(unlimited,create('span','switch__button'),create('span','switch__caption','Без ограничений'));top.append(label,checkLabel);block.append(top);
+      }else if(variant==='5'){
         const top=create('div','concept-rule-top'),checkLabel=create('label','checkbox checkbox--outlined concept-limit'),unlimited=create('input','checkbox__input');
         unlimited.type='checkbox';unlimited.checked=value==='forever';unlimited.dataset.conceptFocus='unlimited-'+kind;
         unlimited.setAttribute('aria-label',groupLabel+': без ограничений');
@@ -440,7 +451,7 @@
   }
   function renderAccess(key){
     let p=state[key];closeAccessRuleMenu();pop.replaceChildren();
-    const isConcept=prototypeVariant==='4'||prototypeVariant==='5';
+    const isConcept=['4','5','6'].includes(prototypeVariant);
     pop.classList.toggle('access-concept',isConcept);
     pop.classList.toggle('access-compact',!isConcept&&prototypeVariant!=='1'&&!accessDetail);
     pop.classList.toggle('access-detail-compact',prototypeVariant==='3'&&accessDetail);
