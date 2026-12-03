@@ -65,6 +65,8 @@
     /* Positioning only: visual appearance comes directly from Saby UI Kit menu.css */
     #startMenu { position:fixed; z-index:100; width:max-content; max-width:calc(100vw - 32px); }
     #startMenu[hidden] { display:none; }
+    .saby-standard-menu { position:fixed; z-index:100; width:max-content; max-width:calc(100vw - 32px); }
+    .saby-standard-menu[hidden] { display:none; }
     /* LMS layout — precise visual values from the supplied reference */
     body { background:var(--background-unaccented_background-color); }
     main { max-width:1100px; }
@@ -156,7 +158,7 @@
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;pop.style.top=(below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
   function close(){if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;pop.classList.remove('open');pop.replaceChildren()}
-  function open(trigger,build,access=false){if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
+  function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
     const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
     const radio=create('input','ui-menu__radio');radio.type='radio';radio.checked=active;
@@ -201,7 +203,7 @@
   startTrigger.setAttribute('aria-haspopup','true');
   startTrigger.setAttribute('aria-expanded','false');
   startTrigger.addEventListener('click',()=>{
-    const wasOpen=!startMenu.hidden;close();closeStartMenu();
+    const wasOpen=!startMenu.hidden;close();closeStandardMenus();closeStartMenu();
     if(!wasOpen){startMenu.hidden=false;startTrigger.setAttribute('aria-expanded','true');positionStartMenu()}
   });
   $('startMenuClose').addEventListener('click',closeStartMenu);
@@ -212,8 +214,53 @@
   document.addEventListener('pointerdown',e=>{if(!startMenu.hidden&&!startMenu.contains(e.target)&&!startTrigger.contains(e.target))closeStartMenu()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!startMenu.hidden){closeStartMenu();startTrigger.focus()}});
   window.addEventListener('resize',positionStartMenu);window.addEventListener('scroll',positionStartMenu,true);
-  bindSimple('opening',['сразу','последовательно по материалам','последовательно по разделам'],i=>{$('advance').classList.toggle('hidden',i===0);$('unavailableRow').classList.toggle('hidden',i===0)});
-  bindSimple('advance',['после отправки на проверку','после приёмки задания']);bindSimple('display',['в режиме списка','в режиме ленты','в режиме таблицы']);bindSimple('unavailable',['отображать серым','скрывать']);bindSimple('ratings',['разрешены','запрещены']);bindSimple('comments',['разрешены','запрещены']);
+
+  bindSimple('advance',['после отправки на проверку','после приёмки задания']);bindSimple('unavailable',['отображать серым','скрывать']);
+
+  // Standard Saby UI Kit radio-choice menus for opening, display, ratings and comments.
+  const standardMenus=new Map();
+  function closeStandardMenus(){
+    for(const [trigger,menu] of standardMenus){menu.hidden=true;trigger.setAttribute('aria-expanded','false')}
+  }
+  function positionStandardMenu(trigger,menu){
+    const rect=trigger.getBoundingClientRect(),width=menu.offsetWidth,height=menu.offsetHeight;
+    menu.style.left=Math.max(10,Math.min(rect.left,innerWidth-width-24))+'px';
+    menu.style.top=(rect.bottom+8+height<=innerHeight-10?rect.bottom+8:Math.max(10,rect.top-height-8))+'px';
+  }
+  function bindSabyRadio(id,items,onChange){
+    const trigger=$(id),menu=create('div','ui-menu saby-standard-menu');
+    menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Выбор: '+id);
+    const list=create('ul','ui-menu__list');
+    const group='choice-'+id;
+    items.forEach((value,i)=>{
+      const li=create('li'),label=create('label','ui-menu__item ui-menu__choice');
+      const radio=create('input','ui-menu__radio');radio.type='radio';radio.name=group;radio.value=String(i);radio.checked=i===0;
+      const marker=create('span','ui-menu__radio-marker');marker.setAttribute('aria-hidden','true');
+      label.append(radio,marker,create('span','ui-menu__choice-text',value));li.append(label);list.append(li);
+      radio.addEventListener('change',()=>{
+        trigger.textContent=value;onChange?.(i);update();closeStandardMenus();
+      });
+    });
+    menu.append(list);
+    const closeButton=create('button','close-button close-button--external ui-menu__external-close');
+    closeButton.type='button';closeButton.setAttribute('aria-label','Закрыть');closeButton.addEventListener('click',closeStandardMenus);
+    menu.append(closeButton);document.body.append(menu);standardMenus.set(trigger,menu);
+    trigger.setAttribute('aria-haspopup','true');trigger.setAttribute('aria-expanded','false');
+    trigger.addEventListener('click',()=>{
+      const wasOpen=!menu.hidden;close();closeStartMenu();closeStandardMenus();
+      if(!wasOpen){menu.hidden=false;trigger.setAttribute('aria-expanded','true');positionStandardMenu(trigger,menu)}
+    });
+  }
+  bindSabyRadio('opening',['сразу','последовательно по материалам','последовательно по разделам'],i=>{$('advance').classList.toggle('hidden',i===0);$('unavailableRow').classList.toggle('hidden',i===0)});
+  bindSabyRadio('display',['в режиме списка','в режиме ленты','в режиме таблицы']);
+  bindSabyRadio('ratings',['разрешены','запрещены']);
+  bindSabyRadio('comments',['разрешены','запрещены']);
+  document.addEventListener('pointerdown',e=>{
+    for(const [trigger,menu] of standardMenus)if(!menu.hidden&&!menu.contains(e.target)&&!trigger.contains(e.target)){closeStandardMenus();break}
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const [trigger,menu] of standardMenus)if(!menu.hidden){closeStandardMenus();trigger.focus();break}}});
+  window.addEventListener('resize',()=>{for(const [trigger,menu] of standardMenus)if(!menu.hidden)positionStandardMenu(trigger,menu)});
+  window.addEventListener('scroll',()=>{for(const [trigger,menu] of standardMenus)if(!menu.hidden)positionStandardMenu(trigger,menu)},true);
   $('reminder').addEventListener('change',()=>{$('reminderPeriod').classList.toggle('hidden',!$('reminder').checked)});
   for(const key of ['channel','chat'])$(key+'Enabled').addEventListener('change',()=>{$(key+'AccessWrap').classList.toggle('hidden',!$(key+'Enabled').checked);if(anchor===$(key+'Access'))close();update()});
   document.addEventListener('click',e=>{const path=e.composedPath();if(anchor&&!path.includes(pop)&&!path.includes(anchor))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&anchor){const b=anchor;close();b.focus()}});window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
