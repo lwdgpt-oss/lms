@@ -176,6 +176,32 @@
       .popover.access.access-detail-compact .rule-value { flex-wrap:wrap; }
     }
     .popover.access .access-detail-rules .rule-value .link.btn { text-align:left; }
+    /* Exploratory variants 4 and 5 — deliberately independent of the existing menu variants. */
+    .popover.ui-menu.access.access-concept { width:360px; min-width:0; max-width:calc(100vw - 32px); padding:12px; }
+    .access-concept .ui-menu__header { padding-left:4px; margin-bottom:8px; }
+    .access-concept .concept-body { display:grid; gap:10px; padding:0 4px 4px; }
+    .access-concept .concept-mode { display:grid; grid-template-columns:1fr 1.5fr; gap:3px; padding:3px; border-radius:7px; background:#F0F1F4; }
+    .access-concept .concept-mode button { background:transparent; color:var(--text-label_text-color); border:0; border-radius:5px; padding:7px 4px; font-size:13px; white-space:nowrap; }
+    .access-concept .concept-mode button[aria-pressed="true"] { background:white; color:var(--text-text-color); box-shadow:0 1px 3px #00000014; }
+    .access-concept .concept-rule { display:grid; gap:5px; min-width:0; }
+    .access-concept .concept-label { color:var(--text-label_text-color); font-size:13px; }
+    .access-concept .concept-controls { display:flex; gap:6px; align-items:center; min-width:0; }
+    .access-concept .concept-select, .access-concept .concept-number { font:inherit; border:1px solid var(--border-unaccented_border-color); border-radius:5px; background:var(--background-background-color); color:var(--text-text-color); min-height:30px; padding:4px 7px; min-width:0; }
+    .access-concept .concept-select { flex:1; width:0; }
+    .access-concept .concept-number { width:62px; flex:none; text-align:left; }
+    .access-concept .concept-unit { font-size:13px; flex:none; }
+    .access-concept .concept-limit { display:flex; align-items:center; gap:6px; color:var(--text-text-color); cursor:pointer; font-size:13px; }
+    .access-concept .concept-limit input { accent-color:var(--extra-marker_color); margin:0; width:14px; height:14px; flex:none; }
+    .access-concept .concept-rule-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .access-concept .concept-switch { display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; }
+    .access-concept .concept-switch input { appearance:none; margin:0; width:30px; height:18px; border:0; border-radius:10px; background:#D1D5DD; flex:none; cursor:pointer; position:relative; }
+    .access-concept .concept-switch input:before { content:""; position:absolute; width:14px; height:14px; top:2px; left:2px; background:white; border-radius:50%; box-shadow:0 1px 2px #0002; }
+    .access-concept .concept-switch input:checked { background:var(--extra-marker_color); }
+    .access-concept .concept-switch input:checked:before { transform:translateX(12px); }
+    .access-concept .concept-direct-rule { border-top:1px solid var(--border-border-color); padding-top:9px; }
+    .access-concept .concept-hint { color:var(--text-label_text-color); font-size:12px; line-height:1.35; }
+    .access-concept .concept-summary { font-size:13px; color:var(--text-label_text-color); }
+    .access-concept input:focus-visible, .access-concept button:focus-visible, .access-concept select:focus-visible { outline:2px solid #799BC4; outline-offset:2px; }
   </style>
 </head>
 <body>
@@ -227,6 +253,8 @@
       <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="1"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 1</span></button>
       <button type="button" class="df-radio is-on" role="radio" aria-checked="true" tabindex="0" data-variant="2"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 2</span></button>
       <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="3"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 3</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="4"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 4</span></button>
+      <button type="button" class="df-radio" role="radio" aria-checked="false" tabindex="-1" data-variant="5"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Вариант 5</span></button>
     </div>
   </div>
 </aside>
@@ -252,7 +280,7 @@
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
   function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;const previousTop=parseFloat(pop.style.top);pop.style.top=(accessDetail&&Number.isFinite(previousTop)?previousTop:below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
-  function close(){closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
+  function close(){closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact','access-concept');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
     const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
@@ -352,10 +380,73 @@
     }
     pop.append(wrap);
   }
+  // Variant 4: compact form; variant 5: direct duration controls with no nested menus.
+  function renderAccessConcept(key,variant){
+    const p=state[key],head=create('div','ui-menu__header');
+    head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);
+    const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);
+    const body=create('div','concept-body');pop.append(body);
+    function refresh(focusId){updateLabels();update();renderAccess(key);position();if(focusId)pop.querySelector('[data-concept-focus="'+focusId+'"]')?.focus()}
+    if(variant==='4'){
+      const mode=create('div','concept-mode');mode.setAttribute('role','group');mode.setAttribute('aria-label','Срок доступа');
+      for(const [value,label] of [['forever','Всегда'],['group','По типу группы']]){
+        const b=button('',label,()=>{p.mode=value;refresh('mode-'+value)});b.setAttribute('aria-pressed',String(p.mode===value));b.dataset.conceptFocus='mode-'+value;mode.append(b);
+      }
+      body.append(mode);
+    }else{
+      const label=create('label','concept-switch'),toggle=create('input');toggle.type='checkbox';toggle.checked=p.mode==='group';toggle.dataset.conceptFocus='mode-switch';
+      toggle.addEventListener('change',()=>{p.mode=toggle.checked?'group':'forever';refresh('mode-switch')});
+      label.append(toggle,create('span','','Разные сроки по типу группы'));body.append(label);
+    }
+    if(p.mode==='forever'){body.append(create('div','concept-summary','Доступ без ограничения срока для всех групп.'));return;}
+    for(const kind of ['endless','finite']){
+      const isEndless=kind==='endless',groupLabel=isEndless?'Бессрочные группы':'Группы с периодом обучения';
+      const block=create('div','concept-rule'+(variant==='5'?' concept-direct-rule':''));
+      const label=create('div','concept-label',groupLabel),controls=create('div','concept-controls');
+      const value=p[kind];
+      if(variant==='4'){
+        block.append(label);
+        const select=create('select','concept-select');select.setAttribute('aria-label',groupLabel+': срок доступа');select.dataset.conceptFocus='rule-'+kind;
+        const names={forever:'Навсегда',enroll:'После записи',end:'До окончания обучения',after:'После окончания обучения'};
+        for(const [v] of rules[kind]){const opt=create('option','',names[v]);opt.value=v;select.append(opt)}select.value=value;
+        select.addEventListener('change',()=>{p[kind]=select.value;refresh('rule-'+kind)});
+        if(value==='enroll'||value==='after'){
+          const number=ruleNumber(key,kind,value);number.classList.add('concept-number');controls.append(number,create('span','concept-unit','дн.'));
+        }
+        controls.append(select);block.append(controls);
+      }else{
+        const top=create('div','concept-rule-top'),checkLabel=create('label','concept-limit'),unlimited=create('input');unlimited.type='checkbox';unlimited.checked=value==='forever';unlimited.dataset.conceptFocus='unlimited-'+kind;
+        unlimited.setAttribute('aria-label',groupLabel+': без ограничений');
+        unlimited.addEventListener('change',()=>{p[kind]=unlimited.checked?'forever':isEndless?'enroll':'after';refresh('unlimited-'+kind)});
+        checkLabel.append(unlimited,create('span','','Без ограничений'));top.append(label,checkLabel);block.append(top);
+        if(value!=='forever'){
+          const number=create('input','concept-number');number.type='number';number.min=isEndless?'1':'0';number.max='36500';number.step='1';
+          number.value=isEndless?p.enrollDays:value==='end'?0:p.afterDays;
+          number.setAttribute('aria-label',groupLabel+': количество дней');number.dataset.conceptFocus='days-'+kind;
+          const unit=create('span','concept-unit',isEndless?'дн. после записи':'дн. после окончания обучения');
+          number.addEventListener('input',()=>{
+            if(!number.validity.valid||number.value==='')return;
+            const n=Number(number.value);
+            if(isEndless){p[kind]='enroll';p.enrollDays=n;}
+            else if(n===0){p[kind]='end';}
+            else{p[kind]='after';p.afterDays=n;}
+            updateLabels();update();
+          });
+          number.addEventListener('blur',()=>{number.value=isEndless?p.enrollDays:p[kind]==='end'?0:p.afterDays});
+          controls.append(number,unit);block.append(controls);
+          if(!isEndless)block.append(create('div','concept-hint','0 дней — доступ до окончания обучения.'));
+        }
+      }
+      body.append(block);
+    }
+  }
   function renderAccess(key){
     let p=state[key];closeAccessRuleMenu();pop.replaceChildren();
-    pop.classList.toggle('access-compact',prototypeVariant!=='1'&&!accessDetail);
+    const isConcept=prototypeVariant==='4'||prototypeVariant==='5';
+    pop.classList.toggle('access-concept',isConcept);
+    pop.classList.toggle('access-compact',!isConcept&&prototypeVariant!=='1'&&!accessDetail);
     pop.classList.toggle('access-detail-compact',prototypeVariant==='3'&&accessDetail);
+    if(isConcept){renderAccessConcept(key,prototypeVariant);return;}
     if(prototypeVariant!=='1'&&accessDetail){renderAccessDetail(key);const c=button('close-button close-button--external ui-menu__external-close','',close);c.setAttribute('aria-label','Закрыть');pop.append(c);return;}
 
     const head=create('div','ui-menu__header');head.append(create('div','ui-menu__title',resources[key].title));pop.append(head);const accessClose=button('close-button close-button--external ui-menu__external-close','',close);accessClose.setAttribute('aria-label','Закрыть');pop.append(accessClose);
