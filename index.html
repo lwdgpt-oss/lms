@@ -329,20 +329,18 @@
   let accessRuleTrigger=null;
   const create=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
   function button(cls,text,fn){let e=create('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
-  function position(){if(!anchor)return;let rect=anchor.getBoundingClientRect();let width=pop.offsetWidth,height=pop.offsetHeight;
-    if(prototypeVariant==='7'&&pop.classList.contains('access-direct-limit')){
-      const title=pop.querySelector('.ui-menu__title');
-      if(title){
-        const bounds=pop.getBoundingClientRect(),target=title.getBoundingClientRect();
-        const x=bounds.left+rect.left-target.left;
-        const y=bounds.top+textBaseline(anchor)-textBaseline(title);
-        pop.style.left=Math.max(8,Math.min(x,innerWidth-width-20))+'px';
-        pop.style.top=Math.max(8,Math.min(y,innerHeight-height-8))+'px';
-        return;
-      }
+  function position(){
+    if(!anchor)return;
+    if(accessDetail&&pop.dataset.overlayLeft){
+      pop.style.left=Math.max(8,Math.min(Number(pop.dataset.overlayLeft),innerWidth-pop.offsetWidth-20))+'px';
+      pop.style.top=Math.max(8,Math.min(Number(pop.dataset.overlayTop),innerHeight-pop.offsetHeight-8))+'px';
+      return;
     }
-    pop.style.left=Math.max(10,Math.min(rect.left-8,innerWidth-width-10))+'px';let below=rect.bottom+5;const previousTop=parseFloat(pop.style.top);pop.style.top=(accessDetail&&Number.isFinite(previousTop)?previousTop:below+height<=innerHeight-10?below:Math.max(10,rect.top-height-5))+'px'}
-  function close(){directDraft=null;closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact','access-concept','access-concept-fixed','access-direct-limit');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
+    alignMenuToTrigger(anchor,pop);
+    pop.dataset.overlayLeft=parseFloat(pop.style.left);
+    pop.dataset.overlayTop=parseFloat(pop.style.top);
+  }
+  function close(){delete pop.dataset.overlayLeft;delete pop.dataset.overlayTop;directDraft=null;closeAccessRuleMenu();pop.classList.remove('access-compact','access-detail-compact','access-concept','access-concept-fixed','access-direct-limit');if(anchor)anchor.setAttribute('aria-expanded','false');anchor=null;openRule=null;accessDetail=false;pop.classList.remove('open');pop.replaceChildren()}
   function open(trigger,build,access=false){if(typeof closeStandardMenus==='function')closeStandardMenus();if(!startMenu.hidden)closeStartMenu();if(anchor===trigger){close();return}close();anchor=trigger;trigger.setAttribute('aria-expanded','true');pop.classList.toggle('access',access);pop.classList.add('open');build();position()}
   function selectedOption(text,active,fn){
     const item=create('label','ui-menu__item ui-menu__choice'+(active?' is-selected':''));
@@ -371,20 +369,41 @@
     if(accessRuleTrigger)accessRuleTrigger.setAttribute('aria-expanded','false');
     accessRuleTrigger=null;accessRuleMenu.hidden=true;accessRuleMenu.replaceChildren();
   }
-  function textBaseline(el){
-    const marker=create('span');marker.style.cssText='display:inline-block;width:0;height:0;padding:0;margin:0;border:0;vertical-align:baseline;';el.append(marker);
-    const y=marker.getBoundingClientRect().top;marker.remove();return y;
+  // Measure the actual first text line, not the button's flex box or menu border.
+  function menuTextPoint(el){
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    let node;
+    while(node=walker.nextNode()){
+      const match=node.textContent.match(/\S/);
+      if(!match)continue;
+      const range=document.createRange();range.setStart(node,match.index);range.setEnd(node,match.index+1);
+      const rect=range.getBoundingClientRect();
+      if(rect.width&&rect.height){
+        const style=getComputedStyle(node.parentElement);
+        const ctx=document.createElement('canvas').getContext('2d');
+        ctx.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+        const metrics=ctx.measureText('Hg');
+        const ascent=metrics.fontBoundingBoxAscent||parseFloat(style.fontSize)*0.8;
+        const descent=metrics.fontBoundingBoxDescent||parseFloat(style.fontSize)*0.2;
+        return {x:rect.left,y:rect.top+(rect.height-ascent-descent)/2+ascent};
+      }
+    }
+    const rect=el.getBoundingClientRect();return {x:rect.left,y:rect.top+rect.height/2};
+  }
+  function alignMenuToTrigger(trigger,menu){
+    if(!trigger||menu.hidden||!menu.offsetWidth)return;
+    const source=trigger.querySelector('.btn__caption')||trigger;
+    // A titled popup aligns its title; an untitled selection menu aligns its first option.
+    const target=menu.querySelector('.ui-menu__title,.pe__name')||
+      menu.querySelector('.ui-menu__choice-text,.checkbox__caption,.ui-menu__item');
+    if(!target)return;
+    const from=menuTextPoint(source),to=menuTextPoint(target),rect=menu.getBoundingClientRect();
+    const x=rect.left+from.x-to.x,y=rect.top+from.y-to.y;
+    menu.style.left=Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-20))+'px';
+    menu.style.top=Math.max(8,Math.min(y,innerHeight-menu.offsetHeight-8))+'px';
   }
   function positionAccessRuleMenu(){
-    if(!accessRuleTrigger||accessRuleMenu.hidden)return;
-    const source=accessRuleTrigger.querySelector('.btn__caption')||accessRuleTrigger;
-    const target=accessRuleMenu.querySelector('.ui-menu__choice-text');
-    if(!target)return;
-    const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),menu=accessRuleMenu.getBoundingClientRect();
-    const x=menu.left+a.left-b.left;
-    const y=menu.top+textBaseline(source)-textBaseline(target);
-    accessRuleMenu.style.left=Math.max(8,Math.min(x,innerWidth-menu.width-20))+'px';
-    accessRuleMenu.style.top=Math.max(8,Math.min(y,innerHeight-menu.height-8))+'px';
+    if(accessRuleTrigger&&!accessRuleMenu.hidden)alignMenuToTrigger(accessRuleTrigger,accessRuleMenu);
   }
   function openAccessRuleMenu(key,kind,trigger,options=rules[kind]){
     if(accessRuleTrigger===trigger){closeAccessRuleMenu();return;}
@@ -609,12 +628,7 @@
   function bindSimple(id,items,onChange){const b=$(id);let selected=0;b.textContent=items[0];b.setAttribute('aria-haspopup','true');b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>open(b,()=>{items.forEach((item,i)=>pop.append(selectedOption(item,i===selected,()=>{selected=i;b.textContent=item;onChange?.(i);close();update()})))}))}
   // Start setting uses the unmodified Saby UI Kit radio-choice menu.
   const startMenu=$('startMenu'),startTrigger=$('start');
-  function positionStartMenu(){
-    if(startMenu.hidden)return;
-    const rect=startTrigger.getBoundingClientRect(),width=startMenu.offsetWidth,height=startMenu.offsetHeight;
-    startMenu.style.left=Math.max(10,Math.min(rect.left,innerWidth-width-24))+'px';
-    startMenu.style.top=(rect.bottom+8+height<=innerHeight-10?rect.bottom+8:Math.max(10,rect.top-height-8))+'px';
-  }
+  function positionStartMenu(){if(!startMenu.hidden)alignMenuToTrigger(startTrigger,startMenu)}
   function closeStartMenu(){startMenu.hidden=true;startTrigger.setAttribute('aria-expanded','false')}
   startTrigger.setAttribute('aria-haspopup','true');
   startTrigger.setAttribute('aria-expanded','false');
@@ -631,18 +645,14 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!startMenu.hidden){closeStartMenu();startTrigger.focus()}});
   window.addEventListener('resize',positionStartMenu);window.addEventListener('scroll',positionStartMenu,true);
 
-  bindSimple('advance',['после отправки на проверку','после приёмки задания']);bindSimple('unavailable',['отображать серым','скрывать']);
+
 
   // Standard Saby UI Kit radio-choice menus for opening, display, ratings and comments.
   const standardMenus=new Map();
   function closeStandardMenus(){
     for(const [trigger,menu] of standardMenus){menu.hidden=true;trigger.setAttribute('aria-expanded','false')}
   }
-  function positionStandardMenu(trigger,menu){
-    const rect=trigger.getBoundingClientRect(),width=menu.offsetWidth,height=menu.offsetHeight;
-    menu.style.left=Math.max(10,Math.min(rect.left,innerWidth-width-24))+'px';
-    menu.style.top=(rect.bottom+8+height<=innerHeight-10?rect.bottom+8:Math.max(10,rect.top-height-8))+'px';
-  }
+  function positionStandardMenu(trigger,menu){alignMenuToTrigger(trigger,menu)}
   function bindSabyRadio(id,items,onChange){
     const trigger=$(id),menu=create('div','ui-menu saby-standard-menu');
     menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Выбор: '+id);
@@ -692,6 +702,8 @@
     if(anchor&&['channel','chat'].some(key=>anchor===$(key+'Access')&&!$(key+'Enabled').checked))close();
     update();
   }
+  bindSabyRadio('advance',['после отправки на проверку','после приёмки задания']);
+  bindSabyRadio('unavailable',['отображать серым','скрывать']);
   bindSabyRadio('opening',['сразу','последовательно по материалам','последовательно по разделам'],i=>{$('advance').classList.toggle('hidden',i===0);$('unavailableRow').classList.toggle('hidden',i===0)});
   bindSabyRadio('display',['в режиме списка','в режиме ленты','в режиме таблицы']);
   bindSabyRadio('ratings',['разрешены','запрещены']);
